@@ -1,0 +1,222 @@
+// ═══════════════════════════════════════════════════════════════
+// YTM VEILLE — Types TypeScript
+// Alignés sur supabase/migrations/001_initial_schema.sql
+// ═══════════════════════════════════════════════════════════════
+
+// ─── Enums (miroir des ENUMs PostgreSQL) ─────────────────────
+
+export type TrendCategory =
+  | "ai"
+  | "business_us"
+  | "emerging_trend"
+  | "marketing_growth"
+  | "productivity_tools"
+  | "ecommerce_retail"
+  | "finance_fintech"
+  | "creators_content";
+
+export type TrendStatus = "new" | "reviewed" | "archived";
+
+export type AgentType =
+  | "web_research"
+  | "social_research"
+  | "analysis"
+  | "writing"
+  | "orchestrator";
+
+export type RunStatus = "pending" | "running" | "success" | "error";
+
+export type SourceType = "web" | "social" | "rss";
+
+export type NewsletterStatus = "draft" | "ready" | "sent" | "failed";
+
+// ─── Tendances ───────────────────────────────────────────────
+
+export type TrendSource = {
+  url: string;
+  title: string;
+  source_name: string;
+};
+
+export type Trend = {
+  id: string;
+  title: string;
+  summary: string;
+  full_analysis: string | null;
+  category: TrendCategory;
+  score_pertinence: number;  // 0–100
+  france_score: number;      // 0–100
+  sources: TrendSource[];
+  tags: string[];
+  status: TrendStatus;
+  detected_at: string;
+  created_at: string;
+};
+
+// ─── Newsletters ─────────────────────────────────────────────
+
+export type Newsletter = {
+  id: string;
+  title: string;
+  summary: string | null;
+  html_content: string;
+  markdown_content: string | null;
+  trend_ids: string[];
+  status: NewsletterStatus;
+  sent_at: string | null;
+  sent_to: string[] | null;
+  email_error: string | null;
+  email_provider_id: string | null;
+  email_last_attempt_at: string | null;
+  created_at: string;
+};
+
+export type NewsletterEmailLog = {
+  id: string;
+  newsletter_id: string | null;
+  provider: string;
+  status: NewsletterStatus;
+  recipients: string[];
+  recipient_count: number;
+  provider_message_id: string | null;
+  error_message: string | null;
+  provider_response: Record<string, unknown> | null;
+  attempted_at: string;
+};
+
+export type NewsletterRecipient = {
+  id: string;
+  user_id: string;
+  email: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AdminNewsletterRecipient = NewsletterRecipient & {
+  owner_email: string | null;
+};
+
+// ─── Sources ─────────────────────────────────────────────────
+
+export type ScrapeConfig = {
+  frequency_hours?: number;
+  platform?: string;
+  selectors?: Record<string, string>;
+  headers?: Record<string, string>;
+};
+
+export type Source = {
+  id: string;
+  name: string;
+  url: string;
+  type: SourceType;
+  scrape_config: ScrapeConfig;
+  is_active: boolean;
+  last_scraped_at: string | null;
+  created_at: string;
+};
+
+// ─── Agent Runs ──────────────────────────────────────────────
+
+export type AgentRun = {
+  id: string;
+  agent_type: AgentType;
+  status: RunStatus;
+  duration_ms: number | null;
+  result_data: Record<string, unknown> | null;
+  error_message: string | null;
+  parent_run_id: string | null;
+  started_at: string;
+  completed_at: string | null;
+};
+
+// ─── Strategic Agents ────────────────────────────────────────
+
+export type StrategicAgentType =
+  | "dashboard"
+  | "consultant"
+  | "market_research"
+  | "competitor"
+  | "trends"
+  | "business_model"
+  | "launch"
+  | "seo_content";
+
+export type ProjectStatus = "draft" | "active" | "completed";
+
+export type ConversationStatus = "active" | "completed";
+
+export type DeliverableType =
+  | "report"
+  | "canvas"
+  | "calendar"
+  | "matrix"
+  | "brief";
+
+// ─── Projects ───────────────────────────────────────────────
+
+export interface Project {
+  id: string;
+  user_id: string;
+  name: string;
+  description: string | null;
+  sector: string | null;
+  target_audience: string | null;
+  status: ProjectStatus;
+  maturity_score: number;
+  created_at: string;
+  updated_at: string;
+}
+
+// ─── Chat Messages ──────────────────────────────────────────
+
+export interface ChatMessage {
+  role: "user" | "assistant" | "system";
+  content: string;
+  timestamp: string;
+  type?: "setup" | "message";
+}
+
+// ─── Agent Conversations ────────────────────────────────────
+
+export interface AgentConversation {
+  id: string;
+  project_id: string;
+  agent_type: string;
+  messages: ChatMessage[];
+  deliverables: unknown[];
+  setup_data: Record<string, unknown>;
+  selected_trends: string[];
+  status: ConversationStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+// ─── Project Deliverables ───────────────────────────────────
+
+export interface ProjectDeliverable {
+  id: string;
+  project_id: string;
+  agent_type: string;
+  title: string;
+  content: string;
+  type: DeliverableType;
+  created_at: string;
+}
+
+// ─── API Responses ───────────────────────────────────────────
+
+export type ApiResponse<T> =
+  | { data: T; error: null }
+  | { data: null; error: string };
+
+// ─── Orchestrator ────────────────────────────────────────────
+
+export type OrchestratorResult = {
+  run_id: string;
+  agents: AgentRun[];
+  trends_found: number;
+  newsletter_sent: boolean;
+  duration_ms: number;
+};

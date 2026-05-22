@@ -1,0 +1,635 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type {
+  TrendCategory,
+  TrendStatus,
+  AgentType,
+  RunStatus,
+  SourceType,
+  NewsletterStatus,
+  ProjectStatus,
+  ConversationStatus,
+  DeliverableType,
+  ChatMessage,
+} from "@/types";
+
+// ═══════════════════════════════════════════════════════════════
+// Database types — miroir de 001_initial_schema.sql
+// ═══════════════════════════════════════════════════════════════
+
+export type Database = {
+  public: {
+    Tables: {
+      events: {
+        Row: {
+          id: string;
+          name: string;
+          version: number;
+          occurred_at: string;
+          workspace_id: string | null;
+          user_id: string | null;
+          actor_type: string;
+          actor_id: string | null;
+          correlation_id: string;
+          causation_id: string | null;
+          source: string;
+          payload: Record<string, unknown>;
+          metadata: Record<string, unknown>;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          version?: number;
+          occurred_at?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          actor_type: string;
+          actor_id?: string | null;
+          correlation_id: string;
+          causation_id?: string | null;
+          source: string;
+          payload?: Record<string, unknown>;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          version?: number;
+          occurred_at?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          actor_type?: string;
+          actor_id?: string | null;
+          correlation_id?: string;
+          causation_id?: string | null;
+          source?: string;
+          payload?: Record<string, unknown>;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      raw_items: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string | null;
+          source_id: string | null;
+          agent_run_id: string;
+          prompt_version: string;
+          source_type: string;
+          provider: string;
+          external_id: string | null;
+          url: string | null;
+          title: string | null;
+          content: string;
+          summary: string | null;
+          language: string | null;
+          author: string | null;
+          published_at: string | null;
+          collected_at: string;
+          content_hash: string;
+          canonical_hash: string;
+          raw_payload: Record<string, unknown>;
+          metadata: Record<string, unknown>;
+          status: string;
+          duplicate_of: string | null;
+          error_message: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          source_id?: string | null;
+          agent_run_id: string;
+          prompt_version: string;
+          source_type: string;
+          provider: string;
+          external_id?: string | null;
+          url?: string | null;
+          title?: string | null;
+          content: string;
+          summary?: string | null;
+          language?: string | null;
+          author?: string | null;
+          published_at?: string | null;
+          collected_at?: string;
+          content_hash: string;
+          canonical_hash: string;
+          raw_payload?: Record<string, unknown>;
+          metadata?: Record<string, unknown>;
+          status?: string;
+          duplicate_of?: string | null;
+          error_message?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          source_id?: string | null;
+          agent_run_id?: string;
+          prompt_version?: string;
+          source_type?: string;
+          provider?: string;
+          external_id?: string | null;
+          url?: string | null;
+          title?: string | null;
+          content?: string;
+          summary?: string | null;
+          language?: string | null;
+          author?: string | null;
+          published_at?: string | null;
+          collected_at?: string;
+          content_hash?: string;
+          canonical_hash?: string;
+          raw_payload?: Record<string, unknown>;
+          metadata?: Record<string, unknown>;
+          status?: string;
+          duplicate_of?: string | null;
+          error_message?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      signals: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string | null;
+          raw_item_id: string;
+          agent_run_id: string;
+          prompt_version: string;
+          signal_type: string;
+          title: string;
+          summary: string;
+          normalized_text: string;
+          category: string | null;
+          entities: Array<Record<string, unknown>>;
+          keywords: string[];
+          source_metadata: Record<string, unknown>;
+          confidence_score: number;
+          relevance_score: number;
+          novelty_score: number;
+          dedup_hash: string;
+          status: string;
+          duplicate_of: string | null;
+          error_message: string | null;
+          scored_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          raw_item_id: string;
+          agent_run_id: string;
+          prompt_version: string;
+          signal_type: string;
+          title: string;
+          summary: string;
+          normalized_text: string;
+          category?: string | null;
+          entities?: Array<Record<string, unknown>>;
+          keywords?: string[];
+          source_metadata?: Record<string, unknown>;
+          confidence_score?: number;
+          relevance_score?: number;
+          novelty_score?: number;
+          dedup_hash: string;
+          status?: string;
+          duplicate_of?: string | null;
+          error_message?: string | null;
+          scored_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          raw_item_id?: string;
+          agent_run_id?: string;
+          prompt_version?: string;
+          signal_type?: string;
+          title?: string;
+          summary?: string;
+          normalized_text?: string;
+          category?: string | null;
+          entities?: Array<Record<string, unknown>>;
+          keywords?: string[];
+          source_metadata?: Record<string, unknown>;
+          confidence_score?: number;
+          relevance_score?: number;
+          novelty_score?: number;
+          dedup_hash?: string;
+          status?: string;
+          duplicate_of?: string | null;
+          error_message?: string | null;
+          scored_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      trends: {
+        Row: {
+          id: string;
+          title: string;
+          summary: string;
+          full_analysis: string | null;
+          category: TrendCategory;
+          score_pertinence: number;
+          france_score: number;
+          sources: Array<{ url: string; title: string; source_name: string }>;
+          tags: string[];
+          status: TrendStatus;
+          detected_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          title: string;
+          summary: string;
+          full_analysis?: string | null;
+          category: TrendCategory;
+          score_pertinence?: number;
+          france_score?: number;
+          sources?: Array<{ url: string; title: string; source_name: string }>;
+          tags?: string[];
+          status?: TrendStatus;
+          detected_at?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          summary?: string;
+          full_analysis?: string | null;
+          category?: TrendCategory;
+          score_pertinence?: number;
+          france_score?: number;
+          sources?: Array<{ url: string; title: string; source_name: string }>;
+          tags?: string[];
+          status?: TrendStatus;
+          detected_at?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      newsletters: {
+        Row: {
+          id: string;
+          title: string;
+          summary: string | null;
+          html_content: string;
+          markdown_content: string | null;
+          trend_ids: string[];
+          status: NewsletterStatus;
+          sent_at: string | null;
+          sent_to: string[] | null;
+          email_error: string | null;
+          email_provider_id: string | null;
+          email_last_attempt_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          title: string;
+          summary?: string | null;
+          html_content: string;
+          markdown_content?: string | null;
+          trend_ids?: string[];
+          status?: NewsletterStatus;
+          sent_at?: string | null;
+          sent_to?: string[] | null;
+          email_error?: string | null;
+          email_provider_id?: string | null;
+          email_last_attempt_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          summary?: string | null;
+          html_content?: string;
+          markdown_content?: string | null;
+          trend_ids?: string[];
+          status?: NewsletterStatus;
+          sent_at?: string | null;
+          sent_to?: string[] | null;
+          email_error?: string | null;
+          email_provider_id?: string | null;
+          email_last_attempt_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      newsletter_email_logs: {
+        Row: {
+          id: string;
+          newsletter_id: string | null;
+          provider: string;
+          status: NewsletterStatus;
+          recipients: string[];
+          recipient_count: number;
+          provider_message_id: string | null;
+          error_message: string | null;
+          provider_response: Record<string, unknown> | null;
+          attempted_at: string;
+        };
+        Insert: {
+          id?: string;
+          newsletter_id?: string | null;
+          provider?: string;
+          status: NewsletterStatus;
+          recipients?: string[];
+          recipient_count?: number;
+          provider_message_id?: string | null;
+          error_message?: string | null;
+          provider_response?: Record<string, unknown> | null;
+          attempted_at?: string;
+        };
+        Update: {
+          id?: string;
+          newsletter_id?: string | null;
+          provider?: string;
+          status?: NewsletterStatus;
+          recipients?: string[];
+          recipient_count?: number;
+          provider_message_id?: string | null;
+          error_message?: string | null;
+          provider_response?: Record<string, unknown> | null;
+          attempted_at?: string;
+        };
+        Relationships: [];
+      };
+      newsletter_recipients: {
+        Row: {
+          id: string;
+          user_id: string;
+          email: string;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          email: string;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          email?: string;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      sources: {
+        Row: {
+          id: string;
+          name: string;
+          url: string;
+          type: SourceType;
+          scrape_config: Record<string, unknown>;
+          is_active: boolean;
+          last_scraped_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          url: string;
+          type: SourceType;
+          scrape_config?: Record<string, unknown>;
+          is_active?: boolean;
+          last_scraped_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          url?: string;
+          type?: SourceType;
+          scrape_config?: Record<string, unknown>;
+          is_active?: boolean;
+          last_scraped_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      agent_runs: {
+        Row: {
+          id: string;
+          agent_type: AgentType;
+          status: RunStatus;
+          duration_ms: number | null;
+          result_data: Record<string, unknown> | null;
+          error_message: string | null;
+          parent_run_id: string | null;
+          started_at: string;
+          completed_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          agent_type: AgentType;
+          status?: RunStatus;
+          duration_ms?: number | null;
+          result_data?: Record<string, unknown> | null;
+          error_message?: string | null;
+          parent_run_id?: string | null;
+          started_at?: string;
+          completed_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          agent_type?: AgentType;
+          status?: RunStatus;
+          duration_ms?: number | null;
+          result_data?: Record<string, unknown> | null;
+          error_message?: string | null;
+          parent_run_id?: string | null;
+          started_at?: string;
+          completed_at?: string | null;
+        };
+        Relationships: [];
+      };
+      projects: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          description: string | null;
+          sector: string | null;
+          target_audience: string | null;
+          status: ProjectStatus;
+          maturity_score: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          name: string;
+          description?: string | null;
+          sector?: string | null;
+          target_audience?: string | null;
+          status?: ProjectStatus;
+          maturity_score?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          name?: string;
+          description?: string | null;
+          sector?: string | null;
+          target_audience?: string | null;
+          status?: ProjectStatus;
+          maturity_score?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      agent_conversations: {
+        Row: {
+          id: string;
+          project_id: string;
+          agent_type: string;
+          messages: ChatMessage[];
+          deliverables: unknown[];
+          setup_data: Record<string, unknown>;
+          selected_trends: string[];
+          status: ConversationStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          project_id: string;
+          agent_type: string;
+          messages?: ChatMessage[];
+          deliverables?: unknown[];
+          setup_data?: Record<string, unknown>;
+          selected_trends?: string[];
+          status?: ConversationStatus;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          project_id?: string;
+          agent_type?: string;
+          messages?: ChatMessage[];
+          deliverables?: unknown[];
+          setup_data?: Record<string, unknown>;
+          selected_trends?: string[];
+          status?: ConversationStatus;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      project_deliverables: {
+        Row: {
+          id: string;
+          project_id: string;
+          agent_type: string;
+          title: string;
+          content: string;
+          type: DeliverableType;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          project_id: string;
+          agent_type: string;
+          title: string;
+          content: string;
+          type?: DeliverableType;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          project_id?: string;
+          agent_type?: string;
+          title?: string;
+          content?: string;
+          type?: DeliverableType;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
+    Enums: {
+      trend_category: TrendCategory;
+      trend_status: TrendStatus;
+      agent_type: AgentType;
+      run_status: RunStatus;
+      source_type: SourceType;
+      newsletter_status: NewsletterStatus;
+    };
+  };
+};
+
+// ─── Type helpers ───────────────────────────────────────────
+
+export type Tables<T extends keyof Database["public"]["Tables"]> =
+  Database["public"]["Tables"][T]["Row"];
+
+export type InsertDto<T extends keyof Database["public"]["Tables"]> =
+  Database["public"]["Tables"][T]["Insert"];
+
+export type UpdateDto<T extends keyof Database["public"]["Tables"]> =
+  Database["public"]["Tables"][T]["Update"];
+
+export type Enums<T extends keyof Database["public"]["Enums"]> =
+  Database["public"]["Enums"][T];
+
+// ─── Typed Supabase client ──────────────────────────────────
+
+export type TypedSupabaseClient = SupabaseClient<Database>;
+
+// ─── Client server (API routes — service role key) ──────────
+
+export function createServerSupabase(): TypedSupabaseClient {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!url || !key) {
+    throw new Error("Missing SUPABASE server env vars");
+  }
+
+  return createClient<Database>(url, key, {
+    auth: { persistSession: false },
+  });
+}
+
+// ─── Client browser (frontend — anon key) ───────────────────
+
+export function createClientSupabase(): TypedSupabaseClient {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!url || !key) {
+    throw new Error("Missing SUPABASE client env vars");
+  }
+
+  return createClient<Database>(url, key);
+}

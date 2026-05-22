@@ -29,6 +29,10 @@ source output
   -> future trends v2
 ```
 
+`future trends v2` is a passive engine only. It must not replace current trends,
+modify dashboard routes, modify the current analyzer, or become the newsletter
+source until a separate validation phase promotes it explicitly.
+
 Current production flow remains independent:
 
 ```txt
@@ -165,3 +169,6 @@ The next integration should be reviewed separately:
 - wrap it as non-blocking shadow work
 - never use its result as analyzer input
 - never change newsletter or dashboard behavior
+
+See `docs/architecture/trends-engine-v2-guardrails.md` before designing any
+future scoring, clustering, or trend snapshot module.

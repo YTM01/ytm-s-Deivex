@@ -28,6 +28,8 @@ export const EVENT_NAMES = [
   "newsletter.sent",
   "newsletter.failed",
   "content.generated",
+  "content.regenerated",
+  "content.generation.failed",
   "project.created",
   "report.exported",
   "agent.run.started",

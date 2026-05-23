@@ -15,6 +15,9 @@ import {
   fetchTodayBrief,
   generateTodayBrief,
   createDailyBriefAction,
+  fetchContentAssets,
+  generateContentAsset,
+  regenerateContentAsset,
   fetchAgentRuns,
   fetchSources,
   toggleSource,
@@ -30,6 +33,8 @@ import {
 } from "./api";
 import type {
   DailyBrief,
+  ContentAsset,
+  GenerateContentAssetInput,
   TrendCategory,
   Source,
   SourceType,
@@ -221,6 +226,51 @@ export function useDailyBriefAction() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["daily-brief"] });
+    },
+  });
+}
+
+// Content Studio
+
+export function useContentAssets() {
+  return useQuery({
+    queryKey: ["content-assets"],
+    queryFn: fetchContentAssets,
+  });
+}
+
+export function useGenerateContentAsset() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: GenerateContentAssetInput) => generateContentAsset(input),
+    onSuccess: (asset) => {
+      queryClient.setQueryData<ContentAsset[]>(["content-assets"], (current) => {
+        const items = current ?? [];
+        return [asset, ...items.filter((item) => item.id !== asset.id)];
+      });
+    },
+  });
+}
+
+export function useRegenerateContentAsset() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      input,
+    }: {
+      id: string;
+      input?: Partial<GenerateContentAssetInput>;
+    }) => regenerateContentAsset(id, input),
+    onSuccess: (asset) => {
+      queryClient.setQueryData<ContentAsset[]>(["content-assets"], (current) =>
+        (current ?? []).map((item) => (item.id === asset.id ? asset : item))
+      );
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["content-assets"] });
     },
   });
 }

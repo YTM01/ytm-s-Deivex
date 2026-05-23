@@ -8,6 +8,11 @@ import type {
   NewsletterStatus,
   DailyBriefStatus,
   DailyBriefActionType,
+  ContentAssetSourceType,
+  ContentFormat,
+  ContentAssetStatus,
+  ContentAssetVersionStatus,
+  ContentAssetOutput,
   ProjectStatus,
   ConversationStatus,
   DeliverableType,
@@ -624,6 +629,108 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      content_assets: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string | null;
+          source_type: ContentAssetSourceType;
+          trend_id: string | null;
+          opportunity_id: string | null;
+          format: ContentFormat;
+          status: ContentAssetStatus;
+          title: string;
+          latest_version_id: string | null;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          source_type: ContentAssetSourceType;
+          trend_id?: string | null;
+          opportunity_id?: string | null;
+          format: ContentFormat;
+          status?: ContentAssetStatus;
+          title: string;
+          latest_version_id?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          source_type?: ContentAssetSourceType;
+          trend_id?: string | null;
+          opportunity_id?: string | null;
+          format?: ContentFormat;
+          status?: ContentAssetStatus;
+          title?: string;
+          latest_version_id?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      content_asset_versions: {
+        Row: {
+          id: string;
+          content_asset_id: string;
+          version_number: number;
+          status: ContentAssetVersionStatus;
+          generation_version: string;
+          prompt_version: string;
+          input_hash: string;
+          model: string;
+          provider: string;
+          language: string;
+          output: ContentAssetOutput;
+          raw_output: string | null;
+          error_message: string | null;
+          generation_metadata: Record<string, unknown>;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          content_asset_id: string;
+          version_number: number;
+          status?: ContentAssetVersionStatus;
+          generation_version: string;
+          prompt_version: string;
+          input_hash: string;
+          model: string;
+          provider: string;
+          language?: string;
+          output?: ContentAssetOutput;
+          raw_output?: string | null;
+          error_message?: string | null;
+          generation_metadata?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          content_asset_id?: string;
+          version_number?: number;
+          status?: ContentAssetVersionStatus;
+          generation_version?: string;
+          prompt_version?: string;
+          input_hash?: string;
+          model?: string;
+          provider?: string;
+          language?: string;
+          output?: ContentAssetOutput;
+          raw_output?: string | null;
+          error_message?: string | null;
+          generation_metadata?: Record<string, unknown>;
+          created_at?: string;
         };
         Relationships: [];
       };

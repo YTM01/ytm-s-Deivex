@@ -38,6 +38,24 @@ export type DailyBriefStatus =
 
 export type DailyBriefActionType = "saved" | "archived" | "opened";
 
+export type ContentAssetSourceType = "trend" | "opportunity";
+
+export type ContentFormat =
+  | "linkedin_post"
+  | "x_thread"
+  | "hooks"
+  | "summary"
+  | "script"
+  | "cta";
+
+export type ContentAssetStatus =
+  | "draft"
+  | "generated"
+  | "failed"
+  | "archived";
+
+export type ContentAssetVersionStatus = "pending" | "generated" | "failed";
+
 // ─── Tendances ───────────────────────────────────────────────
 
 export type TrendSource = {
@@ -103,6 +121,109 @@ export type NewsletterRecipient = {
 
 export type AdminNewsletterRecipient = NewsletterRecipient & {
   owner_email: string | null;
+};
+
+// Content Studio
+
+export type LinkedInPostOutput = {
+  format: "linkedin_post";
+  title: string;
+  hook: string;
+  body: string;
+  cta: string;
+  hashtags: string[];
+};
+
+export type XThreadOutput = {
+  format: "x_thread";
+  title: string;
+  tweets: Array<{ position: number; text: string }>;
+  cta: string;
+};
+
+export type HooksOutput = {
+  format: "hooks";
+  title: string;
+  hooks: Array<{ text: string; angle: string; score: number }>;
+  recommended_hook: string;
+};
+
+export type SummaryOutput = {
+  format: "summary";
+  title: string;
+  summary: string;
+  key_takeaways: string[];
+  angle: string;
+};
+
+export type ScriptOutput = {
+  format: "script";
+  title: string;
+  hook: string;
+  scenes: Array<{ position: number; narration: string; visual_hint: string }>;
+  cta: string;
+};
+
+export type CtaOutput = {
+  format: "cta";
+  title: string;
+  ctas: Array<{ text: string; intent: string; channel: string }>;
+  recommended_cta: string;
+};
+
+export type ContentAssetOutput =
+  | LinkedInPostOutput
+  | XThreadOutput
+  | HooksOutput
+  | SummaryOutput
+  | ScriptOutput
+  | CtaOutput;
+
+export type ContentAssetVersion = {
+  id: string;
+  content_asset_id: string;
+  version_number: number;
+  status: ContentAssetVersionStatus;
+  generation_version: string;
+  prompt_version: string;
+  input_hash: string;
+  model: string;
+  provider: string;
+  language: string;
+  output: ContentAssetOutput;
+  raw_output: string | null;
+  error_message: string | null;
+  generation_metadata: Record<string, unknown>;
+  created_at: string;
+};
+
+export type ContentAsset = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string | null;
+  source_type: ContentAssetSourceType;
+  trend_id: string | null;
+  opportunity_id: string | null;
+  format: ContentFormat;
+  status: ContentAssetStatus;
+  title: string;
+  latest_version_id: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  latest_version: ContentAssetVersion | null;
+  versions?: ContentAssetVersion[];
+};
+
+export type GenerateContentAssetInput = {
+  source_type: ContentAssetSourceType;
+  trend_id?: string;
+  opportunity_id?: string;
+  format: ContentFormat;
+  language?: string;
+  tone?: string;
+  audience?: string;
+  goal?: string;
 };
 
 // Daily Brief

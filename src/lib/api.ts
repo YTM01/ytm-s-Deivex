@@ -10,6 +10,8 @@ import type {
   DailyBrief,
   DailyBriefActionType,
   DailyBriefItemAction,
+  ContentAsset,
+  GenerateContentAssetInput,
   AgentRun,
   Source,
   SourceType,
@@ -256,6 +258,45 @@ export async function createDailyBriefAction(input: {
   return readApiResponse<DailyBriefItemAction>(
     response,
     "Impossible d'enregistrer cette action"
+  );
+}
+
+// Content Studio
+
+export async function fetchContentAssets(): Promise<ContentAsset[]> {
+  const response = await fetch("/api/content-assets");
+  return readApiResponse<ContentAsset[]>(
+    response,
+    "Impossible de charger les contenus"
+  );
+}
+
+export async function generateContentAsset(
+  input: GenerateContentAssetInput
+): Promise<ContentAsset> {
+  const response = await fetch("/api/content-assets/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  return readApiResponse<ContentAsset>(
+    response,
+    "Impossible de generer ce contenu"
+  );
+}
+
+export async function regenerateContentAsset(
+  id: string,
+  input?: Partial<GenerateContentAssetInput>
+): Promise<ContentAsset> {
+  const response = await fetch(`/api/content-assets/${id}/regenerate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input ?? {}),
+  });
+  return readApiResponse<ContentAsset>(
+    response,
+    "Impossible de regenerer ce contenu"
   );
 }
 

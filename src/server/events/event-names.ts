@@ -22,6 +22,8 @@ export const EVENT_NAMES = [
   "daily_brief.action.recorded",
   "opportunity.created",
   "opportunity.scored",
+  "opportunity.action.recorded",
+  "opportunity.generation.failed",
   "alert.triggered",
   "notification.sent",
   "newsletter.created",

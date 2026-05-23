@@ -13,6 +13,11 @@ import type {
   ContentAssetStatus,
   ContentAssetVersionStatus,
   ContentAssetOutput,
+  OpportunityStatus,
+  OpportunitySourceType,
+  OpportunityActionType,
+  OpportunityScoreName,
+  OpportunityNextAction,
   ProjectStatus,
   ConversationStatus,
   DeliverableType,
@@ -625,6 +630,222 @@ export type Database = {
           user_id?: string | null;
           action_type?: DailyBriefActionType;
           generation_version?: string;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      opportunities: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string | null;
+          status: OpportunityStatus;
+          source_type: OpportunitySourceType;
+          title: string;
+          summary: string;
+          problem_statement: string;
+          target_users: string[];
+          market_context: string;
+          why_now: string;
+          france_angle: string;
+          risk_summary: string;
+          next_actions: OpportunityNextAction[];
+          latest_version_id: string | null;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          status?: OpportunityStatus;
+          source_type?: OpportunitySourceType;
+          title: string;
+          summary: string;
+          problem_statement: string;
+          target_users?: string[];
+          market_context: string;
+          why_now: string;
+          france_angle: string;
+          risk_summary: string;
+          next_actions?: OpportunityNextAction[];
+          latest_version_id?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          status?: OpportunityStatus;
+          source_type?: OpportunitySourceType;
+          title?: string;
+          summary?: string;
+          problem_statement?: string;
+          target_users?: string[];
+          market_context?: string;
+          why_now?: string;
+          france_angle?: string;
+          risk_summary?: string;
+          next_actions?: OpportunityNextAction[];
+          latest_version_id?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      opportunity_versions: {
+        Row: {
+          id: string;
+          opportunity_id: string;
+          version_number: number;
+          generation_version: string;
+          input_hash: string;
+          snapshot_data: Record<string, unknown>;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          opportunity_id: string;
+          version_number: number;
+          generation_version: string;
+          input_hash: string;
+          snapshot_data?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          opportunity_id?: string;
+          version_number?: number;
+          generation_version?: string;
+          input_hash?: string;
+          snapshot_data?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      opportunity_trend_links: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string | null;
+          opportunity_id: string;
+          trend_id: string;
+          link_type: "primary" | "supporting";
+          source_snapshot: Record<string, unknown>;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          opportunity_id: string;
+          trend_id: string;
+          link_type?: "primary" | "supporting";
+          source_snapshot?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          opportunity_id?: string;
+          trend_id?: string;
+          link_type?: "primary" | "supporting";
+          source_snapshot?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      opportunity_scores: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string | null;
+          opportunity_id: string;
+          opportunity_version_id: string;
+          score_name: OpportunityScoreName;
+          score_version: string;
+          score_value: number;
+          factors: Record<string, unknown>;
+          weights: Record<string, unknown>;
+          reason_codes: string[];
+          explanation: Record<string, unknown>;
+          input_hash: string;
+          computed_by: string;
+          computed_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          opportunity_id: string;
+          opportunity_version_id: string;
+          score_name: OpportunityScoreName;
+          score_version: string;
+          score_value: number;
+          factors?: Record<string, unknown>;
+          weights?: Record<string, unknown>;
+          reason_codes?: string[];
+          explanation?: Record<string, unknown>;
+          input_hash: string;
+          computed_by?: string;
+          computed_at?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          opportunity_id?: string;
+          opportunity_version_id?: string;
+          score_name?: OpportunityScoreName;
+          score_version?: string;
+          score_value?: number;
+          factors?: Record<string, unknown>;
+          weights?: Record<string, unknown>;
+          reason_codes?: string[];
+          explanation?: Record<string, unknown>;
+          input_hash?: string;
+          computed_by?: string;
+          computed_at?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      opportunity_actions: {
+        Row: {
+          id: string;
+          opportunity_id: string;
+          user_id: string;
+          action_type: OpportunityActionType;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          opportunity_id: string;
+          user_id: string;
+          action_type: OpportunityActionType;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          opportunity_id?: string;
+          user_id?: string;
+          action_type?: OpportunityActionType;
           metadata?: Record<string, unknown>;
           created_at?: string;
           updated_at?: string;

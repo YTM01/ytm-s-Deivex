@@ -12,6 +12,9 @@ import type {
   DailyBriefItemAction,
   ContentAsset,
   GenerateContentAssetInput,
+  Opportunity,
+  OpportunityActionType,
+  OpportunityStatus,
   AgentRun,
   Source,
   SourceType,
@@ -297,6 +300,65 @@ export async function regenerateContentAsset(
   return readApiResponse<ContentAsset>(
     response,
     "Impossible de regenerer ce contenu"
+  );
+}
+
+// Opportunity Radar
+
+export async function fetchOpportunities(
+  status?: OpportunityStatus
+): Promise<Opportunity[]> {
+  const searchParams = new URLSearchParams();
+  if (status) searchParams.set("status", status);
+
+  const response = await fetch(
+    `/api/opportunities${searchParams.size > 0 ? `?${searchParams.toString()}` : ""}`
+  );
+  return readApiResponse<Opportunity[]>(
+    response,
+    "Impossible de charger les opportunites"
+  );
+}
+
+export async function generateOpportunity(trendId: string): Promise<Opportunity> {
+  const response = await fetch("/api/opportunities/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ trend_id: trendId }),
+  });
+  return readApiResponse<Opportunity>(
+    response,
+    "Impossible de generer cette opportunite"
+  );
+}
+
+export async function refreshOpportunityScore(id: string): Promise<Opportunity> {
+  const response = await fetch(`/api/opportunities/${id}/refresh-score`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+  });
+  return readApiResponse<Opportunity>(
+    response,
+    "Impossible de recalculer cette opportunite"
+  );
+}
+
+export async function recordOpportunityAction(input: {
+  id: string;
+  action_type: OpportunityActionType;
+  metadata?: Record<string, unknown>;
+}): Promise<Opportunity> {
+  const response = await fetch(`/api/opportunities/${input.id}/actions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action_type: input.action_type,
+      metadata: input.metadata,
+    }),
+  });
+  return readApiResponse<Opportunity>(
+    response,
+    "Impossible d'enregistrer cette action"
   );
 }
 

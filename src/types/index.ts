@@ -56,6 +56,24 @@ export type ContentAssetStatus =
 
 export type ContentAssetVersionStatus = "pending" | "generated" | "failed";
 
+export type OpportunityStatus = "active" | "archived" | "dismissed";
+
+export type OpportunitySourceType = "trend" | "trend_v2" | "manual";
+
+export type OpportunityActionType =
+  | "saved"
+  | "opened"
+  | "dismissed"
+  | "archived";
+
+export type OpportunityScoreName =
+  | "business_potential"
+  | "timing"
+  | "market_fit"
+  | "france_fit"
+  | "risk"
+  | "overall";
+
 // ─── Tendances ───────────────────────────────────────────────
 
 export type TrendSource = {
@@ -121,6 +139,80 @@ export type NewsletterRecipient = {
 
 export type AdminNewsletterRecipient = NewsletterRecipient & {
   owner_email: string | null;
+};
+
+// Opportunity Radar
+
+export type OpportunityNextAction = {
+  label: string;
+  description: string;
+  priority: "high" | "medium" | "low";
+  effort: "low" | "medium" | "high";
+};
+
+export type OpportunityVersion = {
+  id: string;
+  opportunity_id: string;
+  version_number: number;
+  generation_version: string;
+  input_hash: string;
+  snapshot_data: Record<string, unknown>;
+  created_at: string;
+};
+
+export type OpportunityScore = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string | null;
+  opportunity_id: string;
+  opportunity_version_id: string;
+  score_name: OpportunityScoreName;
+  score_version: string;
+  score_value: number;
+  factors: Record<string, unknown>;
+  weights: Record<string, unknown>;
+  reason_codes: string[];
+  explanation: Record<string, unknown>;
+  input_hash: string;
+  computed_by: string;
+  computed_at: string;
+  created_at: string;
+};
+
+export type OpportunityTrendLink = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string | null;
+  opportunity_id: string;
+  trend_id: string;
+  link_type: "primary" | "supporting";
+  source_snapshot: Record<string, unknown>;
+  created_at: string;
+};
+
+export type Opportunity = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string | null;
+  status: OpportunityStatus;
+  source_type: OpportunitySourceType;
+  title: string;
+  summary: string;
+  problem_statement: string;
+  target_users: string[];
+  market_context: string;
+  why_now: string;
+  france_angle: string;
+  risk_summary: string;
+  next_actions: OpportunityNextAction[];
+  latest_version_id: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  latest_version: OpportunityVersion | null;
+  scores: OpportunityScore[];
+  trend_links: OpportunityTrendLink[];
+  user_actions: OpportunityActionType[];
 };
 
 // Content Studio

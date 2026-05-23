@@ -18,6 +18,10 @@ import {
   fetchContentAssets,
   generateContentAsset,
   regenerateContentAsset,
+  fetchOpportunities,
+  generateOpportunity,
+  refreshOpportunityScore,
+  recordOpportunityAction,
   fetchAgentRuns,
   fetchSources,
   toggleSource,
@@ -35,6 +39,9 @@ import type {
   DailyBrief,
   ContentAsset,
   GenerateContentAssetInput,
+  Opportunity,
+  OpportunityActionType,
+  OpportunityStatus,
   TrendCategory,
   Source,
   SourceType,
@@ -271,6 +278,65 @@ export function useRegenerateContentAsset() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["content-assets"] });
+    },
+  });
+}
+
+// Opportunity Radar
+
+export function useOpportunities(status?: OpportunityStatus) {
+  return useQuery({
+    queryKey: ["opportunities", status],
+    queryFn: () => fetchOpportunities(status),
+  });
+}
+
+export function useGenerateOpportunity() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (trendId: string) => generateOpportunity(trendId),
+    onSuccess: (opportunity) => {
+      queryClient.setQueryData<Opportunity[]>(
+        ["opportunities", opportunity.status],
+        (current) => [opportunity, ...(current ?? []).filter((item) => item.id !== opportunity.id)]
+      );
+      queryClient.invalidateQueries({ queryKey: ["opportunities"] });
+    },
+  });
+}
+
+export function useRefreshOpportunityScore() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => refreshOpportunityScore(id),
+    onSuccess: (opportunity) => {
+      queryClient.setQueryData<Opportunity[]>(
+        ["opportunities", opportunity.status],
+        (current) =>
+          (current ?? []).map((item) =>
+            item.id === opportunity.id ? opportunity : item
+          )
+      );
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["opportunities"] });
+    },
+  });
+}
+
+export function useOpportunityAction() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: {
+      id: string;
+      action_type: OpportunityActionType;
+      metadata?: Record<string, unknown>;
+    }) => recordOpportunityAction(input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["opportunities"] });
     },
   });
 }

@@ -30,6 +30,14 @@ export type SourceType = "web" | "social" | "rss";
 
 export type NewsletterStatus = "draft" | "ready" | "sent" | "failed";
 
+export type DailyBriefStatus =
+  | "draft"
+  | "generated"
+  | "archived"
+  | "failed";
+
+export type DailyBriefActionType = "saved" | "archived" | "opened";
+
 // ─── Tendances ───────────────────────────────────────────────
 
 export type TrendSource = {
@@ -95,6 +103,54 @@ export type NewsletterRecipient = {
 
 export type AdminNewsletterRecipient = NewsletterRecipient & {
   owner_email: string | null;
+};
+
+// Daily Brief
+
+export type DailyBriefItemAction = {
+  id: string;
+  daily_brief_item_id: string;
+  trend_id: string;
+  user_id: string | null;
+  action_type: DailyBriefActionType;
+  generation_version: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+export type DailyBriefItem = {
+  id: string;
+  daily_brief_id: string;
+  trend_id: string;
+  position: number;
+  generation_version: string;
+  title: string;
+  summary: string;
+  why_it_matters: string;
+  quick_action_label: string;
+  score: number;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  user_actions: DailyBriefActionType[];
+};
+
+export type DailyBrief = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string | null;
+  brief_date: string;
+  title: string;
+  summary: string;
+  status: DailyBriefStatus;
+  generation_version: string;
+  source: string;
+  expires_at: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  items: DailyBriefItem[];
 };
 
 // ─── Sources ─────────────────────────────────────────────────

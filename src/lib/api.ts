@@ -7,6 +7,9 @@ import type {
   NewsletterStatus,
   NewsletterRecipient,
   AdminNewsletterRecipient,
+  DailyBrief,
+  DailyBriefActionType,
+  DailyBriefItemAction,
   AgentRun,
   Source,
   SourceType,
@@ -218,6 +221,43 @@ export async function fetchAdminNewsletterRecipients(params: {
 }
 
 // ─── Agent Runs ──────────────────────────────────────────────
+
+// Daily Brief
+
+export async function fetchTodayBrief(): Promise<DailyBrief | null> {
+  const response = await fetch("/api/daily-brief");
+  return readApiResponse<DailyBrief | null>(
+    response,
+    "Impossible de charger le brief du jour"
+  );
+}
+
+export async function generateTodayBrief(): Promise<DailyBrief> {
+  const response = await fetch("/api/daily-brief/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+  });
+  return readApiResponse<DailyBrief>(
+    response,
+    "Impossible de generer le brief du jour"
+  );
+}
+
+export async function createDailyBriefAction(input: {
+  daily_brief_item_id: string;
+  action_type: DailyBriefActionType;
+  metadata?: Record<string, unknown>;
+}): Promise<DailyBriefItemAction> {
+  const response = await fetch("/api/daily-brief/actions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  return readApiResponse<DailyBriefItemAction>(
+    response,
+    "Impossible d'enregistrer cette action"
+  );
+}
 
 export async function deleteAdminNewsletterRecipient(
   id: string,

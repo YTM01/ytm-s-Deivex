@@ -12,7 +12,7 @@ export const eventEnvelopeSchema = z.object({
   id: z.string().uuid(),
   name: eventNameSchema,
   version: z.number().int().positive().default(1),
-  occurred_at: z.string().datetime(),
+  occurred_at: z.string().datetime({ offset: true }),
   workspace_id: z.string().uuid().nullable(),
   user_id: z.string().uuid().nullable(),
   actor_type: actorTypeSchema,
@@ -22,7 +22,7 @@ export const eventEnvelopeSchema = z.object({
   source: z.string().min(1),
   payload: eventPayloadSchema,
   metadata: eventPayloadSchema,
-  created_at: z.string().datetime(),
+  created_at: z.string().datetime({ offset: true }),
 });
 
 export const emitEventInputSchema = eventEnvelopeSchema.omit({
@@ -30,7 +30,7 @@ export const emitEventInputSchema = eventEnvelopeSchema.omit({
   created_at: true,
 }).extend({
   version: z.number().int().positive().default(1),
-  occurred_at: z.string().datetime().default(() => new Date().toISOString()),
+  occurred_at: z.string().datetime({ offset: true }).default(() => new Date().toISOString()),
   workspace_id: z.string().uuid().nullable().default(null),
   user_id: z.string().uuid().nullable().default(null),
   actor_id: z.string().uuid().nullable().default(null),
@@ -42,4 +42,3 @@ export const emitEventInputSchema = eventEnvelopeSchema.omit({
 export type EventEnvelope = z.infer<typeof eventEnvelopeSchema>;
 export type EmitEventInput = z.input<typeof emitEventInputSchema>;
 export type NormalizedEmitEventInput = z.output<typeof emitEventInputSchema>;
-

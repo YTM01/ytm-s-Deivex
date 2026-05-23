@@ -13,6 +13,7 @@ import {
   Zap,
   Brain,
   ShieldCheck,
+  Sunrise,
 } from "lucide-react";
 import {
   Sidebar,
@@ -35,6 +36,7 @@ import { toast } from "sonner";
 
 const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, badge: "live" as const },
+  { label: "Today Brief", href: "/dashboard/today", icon: Sunrise, badge: null },
   { label: "Newsletters", href: "/dashboard/newsletters", icon: Mail, badge: null },
   { label: "Agents", href: "/dashboard/agents", icon: Bot, badge: null },
   { label: "Sources", href: "/dashboard/sources", icon: Globe, badge: null },

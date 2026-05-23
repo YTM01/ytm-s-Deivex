@@ -12,6 +12,9 @@ import {
   deleteNewsletterRecipient,
   fetchAdminNewsletterRecipients,
   deleteAdminNewsletterRecipient,
+  fetchTodayBrief,
+  generateTodayBrief,
+  createDailyBriefAction,
   fetchAgentRuns,
   fetchSources,
   toggleSource,
@@ -25,7 +28,13 @@ import {
   fetchConversations,
   fetchDeliverables,
 } from "./api";
-import type { TrendCategory, Source, SourceType, NewsletterRecipient } from "@/types";
+import type {
+  DailyBrief,
+  TrendCategory,
+  Source,
+  SourceType,
+  NewsletterRecipient,
+} from "@/types";
 
 // ─── Trends ──────────────────────────────────────────────────
 
@@ -149,6 +158,69 @@ export function useDeleteAdminNewsletterRecipient() {
         queryKey: ["admin-newsletter-recipients"],
       });
       queryClient.invalidateQueries({ queryKey: ["newsletter-recipients"] });
+    },
+  });
+}
+
+// Daily Brief
+
+export function useTodayBrief() {
+  return useQuery({
+    queryKey: ["daily-brief"],
+    queryFn: fetchTodayBrief,
+  });
+}
+
+export function useGenerateTodayBrief() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: generateTodayBrief,
+    onSuccess: (brief) => {
+      queryClient.setQueryData(["daily-brief"], brief);
+    },
+  });
+}
+
+export function useDailyBriefAction() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createDailyBriefAction,
+    onMutate: async (input) => {
+      await queryClient.cancelQueries({ queryKey: ["daily-brief"] });
+
+      const previousBrief =
+        queryClient.getQueryData<DailyBrief | null>(["daily-brief"]);
+
+      queryClient.setQueryData<DailyBrief | null>(["daily-brief"], (current) => {
+        if (!current) return current;
+
+        return {
+          ...current,
+          items: current.items.map((item) => {
+            if (item.id !== input.daily_brief_item_id) return item;
+
+            const userActions = new Set(item.user_actions);
+            userActions.add(input.action_type);
+
+            return {
+              ...item,
+              user_actions: Array.from(userActions),
+            };
+          }),
+        };
+      });
+
+      return { previousBrief };
+    },
+    onError: (_error, _input, context) => {
+      if (context?.previousBrief !== undefined) {
+        queryClient.setQueryData(["daily-brief"], context.previousBrief);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["daily-brief"] });
     },
   });
 }

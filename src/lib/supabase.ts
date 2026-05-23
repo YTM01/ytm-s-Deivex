@@ -6,6 +6,8 @@ import type {
   RunStatus,
   SourceType,
   NewsletterStatus,
+  DailyBriefStatus,
+  DailyBriefActionType,
   ProjectStatus,
   ConversationStatus,
   DeliverableType,
@@ -490,6 +492,138 @@ export type Database = {
           reason?: string;
           metadata?: Record<string, unknown>;
           created_at?: string;
+        };
+        Relationships: [];
+      };
+      daily_briefs: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string | null;
+          brief_date: string;
+          title: string;
+          summary: string;
+          status: DailyBriefStatus;
+          generation_version: string;
+          source: string;
+          expires_at: string | null;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          brief_date?: string;
+          title: string;
+          summary: string;
+          status?: DailyBriefStatus;
+          generation_version: string;
+          source?: string;
+          expires_at?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          brief_date?: string;
+          title?: string;
+          summary?: string;
+          status?: DailyBriefStatus;
+          generation_version?: string;
+          source?: string;
+          expires_at?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      daily_brief_items: {
+        Row: {
+          id: string;
+          daily_brief_id: string;
+          trend_id: string;
+          position: number;
+          generation_version: string;
+          title: string;
+          summary: string;
+          why_it_matters: string;
+          quick_action_label: string;
+          score: number;
+          metadata: Record<string, unknown>;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          daily_brief_id: string;
+          trend_id: string;
+          position: number;
+          generation_version: string;
+          title: string;
+          summary: string;
+          why_it_matters: string;
+          quick_action_label: string;
+          score: number;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          daily_brief_id?: string;
+          trend_id?: string;
+          position?: number;
+          generation_version?: string;
+          title?: string;
+          summary?: string;
+          why_it_matters?: string;
+          quick_action_label?: string;
+          score?: number;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      daily_brief_item_actions: {
+        Row: {
+          id: string;
+          daily_brief_item_id: string;
+          trend_id: string;
+          user_id: string | null;
+          action_type: DailyBriefActionType;
+          generation_version: string;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          daily_brief_item_id: string;
+          trend_id: string;
+          user_id?: string | null;
+          action_type: DailyBriefActionType;
+          generation_version: string;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          daily_brief_item_id?: string;
+          trend_id?: string;
+          user_id?: string | null;
+          action_type?: DailyBriefActionType;
+          generation_version?: string;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
         };
         Relationships: [];
       };

@@ -74,6 +74,33 @@ export type OpportunityScoreName =
   | "risk"
   | "overall";
 
+export type AlertRuleStatus = "active" | "paused" | "archived";
+
+export type AlertSourceType = "trend" | "opportunity" | "both";
+
+export type AlertDigestFrequency = "immediate" | "daily" | "weekly";
+
+export type NotificationSourceType = "trend" | "opportunity";
+
+export type NotificationSeverity = "low" | "medium" | "high";
+
+export type NotificationStatus =
+  | "pending"
+  | "batched"
+  | "sent"
+  | "failed"
+  | "suppressed"
+  | "read";
+
+export type AlertDigestBatchStatus = "pending" | "sent" | "failed";
+
+export type AlertDeliveryStatus =
+  | "pending"
+  | "sent"
+  | "failed"
+  | "suppressed"
+  | "retry_scheduled";
+
 // ─── Tendances ───────────────────────────────────────────────
 
 export type TrendSource = {
@@ -213,6 +240,126 @@ export type Opportunity = {
   scores: OpportunityScore[];
   trend_links: OpportunityTrendLink[];
   user_actions: OpportunityActionType[];
+};
+
+// Smart Alerts
+
+export type AlertPreference = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string;
+  email_enabled: boolean;
+  alerts_enabled_at: string | null;
+  default_digest_frequency: AlertDigestFrequency;
+  timezone: string;
+  quiet_hours: Record<string, unknown>;
+  max_alerts_per_day: number;
+  min_interval_minutes: number;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AlertRule = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string;
+  name: string;
+  status: AlertRuleStatus;
+  source_type: AlertSourceType;
+  categories: string[];
+  keywords: string[];
+  min_score: number | null;
+  min_france_score: number | null;
+  min_opportunity_score: number | null;
+  digest_frequency: AlertDigestFrequency;
+  channels: string[];
+  cooldown_minutes: number;
+  max_notifications_per_day: number;
+  last_evaluated_at: string | null;
+  last_triggered_at: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+export type Notification = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string;
+  alert_rule_id: string | null;
+  source_type: NotificationSourceType;
+  source_id: string;
+  title: string;
+  summary: string;
+  reason: string;
+  severity: NotificationSeverity;
+  status: NotificationStatus;
+  explanation_data: Record<string, unknown>;
+  dedup_hash: string;
+  idempotency_key: string;
+  scheduled_for: string;
+  sent_at: string | null;
+  read_at: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+};
+
+export type NotificationVersion = {
+  id: string;
+  notification_id: string;
+  version_number: number;
+  rendered_subject: string;
+  rendered_body: string;
+  render_version: string;
+  input_hash: string;
+  created_at: string;
+};
+
+export type AlertDigestBatch = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string;
+  digest_frequency: Exclude<AlertDigestFrequency, "immediate">;
+  window_start: string;
+  window_end: string;
+  status: AlertDigestBatchStatus;
+  notification_ids: string[];
+  scheduled_for: string;
+  sent_at: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AlertDelivery = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string;
+  alert_rule_id: string | null;
+  notification_id: string | null;
+  digest_batch_id: string | null;
+  channel: "email";
+  status: AlertDeliveryStatus;
+  provider: "resend";
+  provider_message_id: string | null;
+  recipients: string[];
+  recipient_count: number;
+  attempt_count: number;
+  max_attempts: number;
+  retry_policy_version: string;
+  retry_reason: string | null;
+  next_retry_at: string | null;
+  idempotency_key: string;
+  error_message: string | null;
+  provider_response: Record<string, unknown> | null;
+  metadata: Record<string, unknown>;
+  attempted_at: string | null;
+  sent_at: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
 // Content Studio

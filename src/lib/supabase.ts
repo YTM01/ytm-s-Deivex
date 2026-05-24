@@ -26,6 +26,23 @@ import type {
   NotificationStatus,
   AlertDigestBatchStatus,
   AlertDeliveryStatus,
+  WatchlistStatus,
+  WatchlistVisibility,
+  WatchlistMatchType,
+  WatchlistSourceType,
+  CompetitorSourceType,
+  MonitoringJobType,
+  MonitoringJobStatus,
+  MonitoringRunType,
+  MonitoringRunStatus,
+  MonitoringTriggeredBy,
+  CompetitorSnapshotStatus,
+  CompetitorChangeType,
+  CompetitorChangeSeverity,
+  CompetitorChangeStatus,
+  CompetitiveResearchScope,
+  CompetitiveResearchReportStatus,
+  CompetitiveResearchVersionStatus,
   ProjectStatus,
   ConversationStatus,
   DeliverableType,
@@ -915,6 +932,7 @@ export type Database = {
           workspace_id: string | null;
           user_id: string;
           name: string;
+          source: AlertSourceType;
           status: AlertRuleStatus;
           source_type: AlertSourceType;
           categories: string[];
@@ -938,6 +956,7 @@ export type Database = {
           workspace_id?: string | null;
           user_id: string;
           name: string;
+          source?: AlertSourceType;
           status?: AlertRuleStatus;
           source_type?: AlertSourceType;
           categories?: string[];
@@ -961,6 +980,7 @@ export type Database = {
           workspace_id?: string | null;
           user_id?: string;
           name?: string;
+          source?: AlertSourceType;
           status?: AlertRuleStatus;
           source_type?: AlertSourceType;
           categories?: string[];
@@ -1212,6 +1232,642 @@ export type Database = {
           sent_at?: string | null;
           created_at?: string;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      watchlists: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          name: string;
+          description: string | null;
+          status: WatchlistStatus;
+          visibility: WatchlistVisibility;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          name: string;
+          description?: string | null;
+          status?: WatchlistStatus;
+          visibility?: WatchlistVisibility;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          name?: string;
+          description?: string | null;
+          status?: WatchlistStatus;
+          visibility?: WatchlistVisibility;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      watchlist_keywords: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          watchlist_id: string;
+          keyword: string;
+          match_type: WatchlistMatchType;
+          weight: number;
+          status: WatchlistStatus;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          watchlist_id: string;
+          keyword: string;
+          match_type?: WatchlistMatchType;
+          weight?: number;
+          status?: WatchlistStatus;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          watchlist_id?: string;
+          keyword?: string;
+          match_type?: WatchlistMatchType;
+          weight?: number;
+          status?: WatchlistStatus;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      watchlist_sources: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          watchlist_id: string;
+          source_id: string | null;
+          source_url: string | null;
+          source_type: WatchlistSourceType;
+          label: string | null;
+          status: WatchlistStatus;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          watchlist_id: string;
+          source_id?: string | null;
+          source_url?: string | null;
+          source_type?: WatchlistSourceType;
+          label?: string | null;
+          status?: WatchlistStatus;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          watchlist_id?: string;
+          source_id?: string | null;
+          source_url?: string | null;
+          source_type?: WatchlistSourceType;
+          label?: string | null;
+          status?: WatchlistStatus;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      competitors: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          name: string;
+          website_url: string | null;
+          description: string | null;
+          category: string | null;
+          status: WatchlistStatus;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          name: string;
+          website_url?: string | null;
+          description?: string | null;
+          category?: string | null;
+          status?: WatchlistStatus;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          name?: string;
+          website_url?: string | null;
+          description?: string | null;
+          category?: string | null;
+          status?: WatchlistStatus;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      watchlist_competitors: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          watchlist_id: string;
+          competitor_id: string;
+          status: WatchlistStatus;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          watchlist_id: string;
+          competitor_id: string;
+          status?: WatchlistStatus;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          watchlist_id?: string;
+          competitor_id?: string;
+          status?: WatchlistStatus;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      competitor_sources: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          competitor_id: string;
+          source_url: string;
+          source_type: CompetitorSourceType;
+          label: string | null;
+          status: WatchlistStatus;
+          last_snapshot_at: string | null;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          competitor_id: string;
+          source_url: string;
+          source_type?: CompetitorSourceType;
+          label?: string | null;
+          status?: WatchlistStatus;
+          last_snapshot_at?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          competitor_id?: string;
+          source_url?: string;
+          source_type?: CompetitorSourceType;
+          label?: string | null;
+          status?: WatchlistStatus;
+          last_snapshot_at?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      monitoring_jobs: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          watchlist_id: string | null;
+          competitor_id: string | null;
+          job_type: MonitoringJobType;
+          status: MonitoringJobStatus;
+          scheduled_for: string | null;
+          timeout_seconds: number;
+          job_lock_key: string | null;
+          input_hash: string;
+          execution_metadata: Record<string, unknown>;
+          result_summary: Record<string, unknown>;
+          error_message: string | null;
+          started_at: string | null;
+          completed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          watchlist_id?: string | null;
+          competitor_id?: string | null;
+          job_type?: MonitoringJobType;
+          status?: MonitoringJobStatus;
+          scheduled_for?: string | null;
+          timeout_seconds?: number;
+          job_lock_key?: string | null;
+          input_hash: string;
+          execution_metadata?: Record<string, unknown>;
+          result_summary?: Record<string, unknown>;
+          error_message?: string | null;
+          started_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          watchlist_id?: string | null;
+          competitor_id?: string | null;
+          job_type?: MonitoringJobType;
+          status?: MonitoringJobStatus;
+          scheduled_for?: string | null;
+          timeout_seconds?: number;
+          job_lock_key?: string | null;
+          input_hash?: string;
+          execution_metadata?: Record<string, unknown>;
+          result_summary?: Record<string, unknown>;
+          error_message?: string | null;
+          started_at?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      monitoring_runs: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          monitoring_job_id: string | null;
+          watchlist_id: string | null;
+          competitor_id: string | null;
+          run_type: MonitoringRunType;
+          status: MonitoringRunStatus;
+          triggered_by: MonitoringTriggeredBy;
+          attempt_number: number;
+          idempotency_key: string;
+          input_hash: string;
+          execution_metadata: Record<string, unknown>;
+          result_summary: Record<string, unknown>;
+          error_message: string | null;
+          started_at: string;
+          completed_at: string | null;
+          duration_ms: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          monitoring_job_id?: string | null;
+          watchlist_id?: string | null;
+          competitor_id?: string | null;
+          run_type?: MonitoringRunType;
+          status?: MonitoringRunStatus;
+          triggered_by?: MonitoringTriggeredBy;
+          attempt_number?: number;
+          idempotency_key: string;
+          input_hash: string;
+          execution_metadata?: Record<string, unknown>;
+          result_summary?: Record<string, unknown>;
+          error_message?: string | null;
+          started_at?: string;
+          completed_at?: string | null;
+          duration_ms?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          monitoring_job_id?: string | null;
+          watchlist_id?: string | null;
+          competitor_id?: string | null;
+          run_type?: MonitoringRunType;
+          status?: MonitoringRunStatus;
+          triggered_by?: MonitoringTriggeredBy;
+          attempt_number?: number;
+          idempotency_key?: string;
+          input_hash?: string;
+          execution_metadata?: Record<string, unknown>;
+          result_summary?: Record<string, unknown>;
+          error_message?: string | null;
+          started_at?: string;
+          completed_at?: string | null;
+          duration_ms?: number | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      competitor_snapshots: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          competitor_id: string;
+          competitor_source_id: string;
+          monitoring_run_id: string | null;
+          snapshot_version: string;
+          capture_version: string;
+          input_hash: string;
+          content_hash: string;
+          normalized_hash: string;
+          title: string | null;
+          summary: string | null;
+          raw_content: string | null;
+          normalized_content: Record<string, unknown>;
+          source_metadata: Record<string, unknown>;
+          http_metadata: Record<string, unknown>;
+          capture_status: CompetitorSnapshotStatus;
+          captured_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          competitor_id: string;
+          competitor_source_id: string;
+          monitoring_run_id?: string | null;
+          snapshot_version: string;
+          capture_version: string;
+          input_hash: string;
+          content_hash: string;
+          normalized_hash: string;
+          title?: string | null;
+          summary?: string | null;
+          raw_content?: string | null;
+          normalized_content?: Record<string, unknown>;
+          source_metadata?: Record<string, unknown>;
+          http_metadata?: Record<string, unknown>;
+          capture_status?: CompetitorSnapshotStatus;
+          captured_at?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          competitor_id?: string;
+          competitor_source_id?: string;
+          monitoring_run_id?: string | null;
+          snapshot_version?: string;
+          capture_version?: string;
+          input_hash?: string;
+          content_hash?: string;
+          normalized_hash?: string;
+          title?: string | null;
+          summary?: string | null;
+          raw_content?: string | null;
+          normalized_content?: Record<string, unknown>;
+          source_metadata?: Record<string, unknown>;
+          http_metadata?: Record<string, unknown>;
+          capture_status?: CompetitorSnapshotStatus;
+          captured_at?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      competitor_changes: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          competitor_id: string;
+          competitor_source_id: string;
+          previous_snapshot_id: string | null;
+          current_snapshot_id: string;
+          change_version: string;
+          input_hash: string;
+          change_hash: string;
+          change_type: CompetitorChangeType;
+          severity: CompetitorChangeSeverity;
+          title: string;
+          summary: string;
+          diff_data: Record<string, unknown>;
+          reason_codes: string[];
+          status: CompetitorChangeStatus;
+          detected_at: string;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          competitor_id: string;
+          competitor_source_id: string;
+          previous_snapshot_id?: string | null;
+          current_snapshot_id: string;
+          change_version: string;
+          input_hash: string;
+          change_hash: string;
+          change_type?: CompetitorChangeType;
+          severity?: CompetitorChangeSeverity;
+          title: string;
+          summary: string;
+          diff_data?: Record<string, unknown>;
+          reason_codes?: string[];
+          status?: CompetitorChangeStatus;
+          detected_at?: string;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          competitor_id?: string;
+          competitor_source_id?: string;
+          previous_snapshot_id?: string | null;
+          current_snapshot_id?: string;
+          change_version?: string;
+          input_hash?: string;
+          change_hash?: string;
+          change_type?: CompetitorChangeType;
+          severity?: CompetitorChangeSeverity;
+          title?: string;
+          summary?: string;
+          diff_data?: Record<string, unknown>;
+          reason_codes?: string[];
+          status?: CompetitorChangeStatus;
+          detected_at?: string;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      competitive_research_reports: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          watchlist_id: string | null;
+          competitor_id: string | null;
+          title: string;
+          scope: CompetitiveResearchScope;
+          status: CompetitiveResearchReportStatus;
+          latest_version_id: string | null;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          watchlist_id?: string | null;
+          competitor_id?: string | null;
+          title: string;
+          scope?: CompetitiveResearchScope;
+          status?: CompetitiveResearchReportStatus;
+          latest_version_id?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          watchlist_id?: string | null;
+          competitor_id?: string | null;
+          title?: string;
+          scope?: CompetitiveResearchScope;
+          status?: CompetitiveResearchReportStatus;
+          latest_version_id?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      competitive_research_report_versions: {
+        Row: {
+          id: string;
+          report_id: string;
+          version_number: number;
+          generation_version: string;
+          prompt_version: string;
+          input_hash: string;
+          status: CompetitiveResearchVersionStatus;
+          report_snapshot: Record<string, unknown>;
+          rendered_markdown: string | null;
+          generation_metadata: Record<string, unknown>;
+          error_message: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          report_id: string;
+          version_number: number;
+          generation_version: string;
+          prompt_version: string;
+          input_hash: string;
+          status?: CompetitiveResearchVersionStatus;
+          report_snapshot?: Record<string, unknown>;
+          rendered_markdown?: string | null;
+          generation_metadata?: Record<string, unknown>;
+          error_message?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          report_id?: string;
+          version_number?: number;
+          generation_version?: string;
+          prompt_version?: string;
+          input_hash?: string;
+          status?: CompetitiveResearchVersionStatus;
+          report_snapshot?: Record<string, unknown>;
+          rendered_markdown?: string | null;
+          generation_metadata?: Record<string, unknown>;
+          error_message?: string | null;
+          created_at?: string;
         };
         Relationships: [];
       };

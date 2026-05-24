@@ -31,6 +31,7 @@ export const quietHoursSchema = z.object({
 
 export const createAlertRuleSchema = z.object({
   name: z.string().trim().min(2).max(120),
+  source: alertSourceTypeSchema.optional(),
   source_type: alertSourceTypeSchema.default("both"),
   categories: z.array(z.string().trim().min(1)).max(20).default([]),
   keywords: z.array(z.string().trim().min(1).max(80)).max(20).default([]),

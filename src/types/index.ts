@@ -101,6 +101,72 @@ export type AlertDeliveryStatus =
   | "suppressed"
   | "retry_scheduled";
 
+export type WatchlistStatus = "active" | "paused" | "archived";
+
+export type WatchlistVisibility = "private" | "workspace";
+
+export type WatchlistMatchType = "contains" | "exact" | "regex";
+
+export type WatchlistSourceType = "web" | "rss" | "social" | "api" | "manual";
+
+export type CompetitorSourceType =
+  | "website"
+  | "pricing"
+  | "changelog"
+  | "blog"
+  | "docs"
+  | "social"
+  | "jobs"
+  | "other";
+
+export type MonitoringJobType =
+  | "manual_monitor"
+  | "manual_snapshot"
+  | "manual_change_detection"
+  | "scheduled_monitor";
+
+export type MonitoringJobStatus =
+  | "pending"
+  | "running"
+  | "completed"
+  | "failed"
+  | "cancelled";
+
+export type MonitoringRunType =
+  | "manual_monitor"
+  | "snapshot"
+  | "change_detection"
+  | "research";
+
+export type MonitoringRunStatus = "running" | "completed" | "failed" | "cancelled";
+
+export type MonitoringTriggeredBy = "user" | "admin" | "system" | "service";
+
+export type CompetitorSnapshotStatus = "captured" | "failed" | "skipped";
+
+export type CompetitorChangeType =
+  | "content"
+  | "pricing"
+  | "positioning"
+  | "feature"
+  | "availability"
+  | "metadata"
+  | "unknown";
+
+export type CompetitorChangeSeverity = "low" | "medium" | "high";
+
+export type CompetitorChangeStatus = "active" | "dismissed" | "archived";
+
+export type CompetitiveResearchScope = "watchlist" | "competitor" | "market";
+
+export type CompetitiveResearchReportStatus =
+  | "draft"
+  | "generated"
+  | "failed"
+  | "archived";
+
+export type CompetitiveResearchVersionStatus = "pending" | "generated" | "failed";
+
 // ─── Tendances ───────────────────────────────────────────────
 
 export type TrendSource = {
@@ -265,6 +331,7 @@ export type AlertRule = {
   workspace_id: string | null;
   user_id: string;
   name: string;
+  source: AlertSourceType;
   status: AlertRuleStatus;
   source_type: AlertSourceType;
   categories: string[];

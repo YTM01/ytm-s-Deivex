@@ -27,6 +27,8 @@ import {
   createAlertRuleSchema,
   updateAlertPreferencesSchema,
   updateAlertRuleSchema,
+  type CreateAlertRuleInput,
+  type UpdateAlertRuleInput,
 } from "./alert.schemas";
 import {
   safeDeliverDueDigests,
@@ -59,7 +61,7 @@ export async function safeCreateAlertRule(input: {
 
     const result = await createAlertRule({
       userId: input.userId,
-      rule: parsed.data,
+      rule: normalizeCreateAlertRuleInput(parsed.data),
     });
     if (!result.ok) return err(normalizeError(result.error));
 
@@ -91,7 +93,7 @@ export async function safeUpdateAlertRule(input: {
     const result = await updateAlertRule({
       userId: input.userId,
       ruleId: parsedId.data,
-      patch: parsed.data,
+      patch: normalizeUpdateAlertRuleInput(parsed.data),
     });
     if (!result.ok) return err(normalizeError(result.error));
 
@@ -232,13 +234,20 @@ export async function safeEvaluateSmartAlerts(input: {
     });
     if (!result.ok) return err(normalizeError(result.error));
 
+    const immediateDelivery = await safeDeliverDueImmediateAlerts({ userId: input.userId });
+    if (!immediateDelivery.ok) return err(normalizeError(immediateDelivery.error));
+
     await emitAlertEvent({
       name: "alert.triggered",
       userId: input.userId,
       payload: result.data,
     });
 
-    return ok(result.data);
+    return ok({
+      status: resolveEvaluationStatus(result.data, immediateDelivery.data),
+      evaluation: result.data,
+      immediate_delivery: immediateDelivery.data,
+    });
   } catch (error) {
     return err(normalizeError(error));
   }
@@ -299,6 +308,38 @@ export async function safeRetrySmartAlertDeliveries(input: {
   } catch (error) {
     return err(normalizeError(error));
   }
+}
+
+function normalizeCreateAlertRuleInput(input: CreateAlertRuleInput) {
+  const sourceType = input.source_type ?? input.source ?? "both";
+  return {
+    ...input,
+    source: sourceType,
+    source_type: sourceType,
+  };
+}
+
+function normalizeUpdateAlertRuleInput(input: UpdateAlertRuleInput) {
+  const sourceType = input.source_type ?? input.source;
+  if (!sourceType) return input;
+
+  return {
+    ...input,
+    source: sourceType,
+    source_type: sourceType,
+  };
+}
+
+function resolveEvaluationStatus(
+  evaluation: { createdNotifications: number; skipped: Array<{ reason: string; count: number }> },
+  delivery: { sent: number; failed: number; suppressed: number }
+) {
+  if (delivery.failed > 0) return "failed";
+  if (delivery.sent > 0) return "success";
+  if (delivery.suppressed > 0) return "suppressed";
+  if (evaluation.createdNotifications > 0) return "success";
+  if (evaluation.skipped.length > 0) return "suppressed";
+  return "success";
 }
 
 function toValidationError(error: z.ZodError, fallback: string) {

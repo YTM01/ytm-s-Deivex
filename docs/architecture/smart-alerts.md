@@ -66,6 +66,7 @@ notifications + notification_versions
 
 - decrit les conditions de trigger;
 - supporte `trend`, `opportunity` ou `both`;
+- le contrat applicatif utilise `source_type`; `source` existe comme alias SQL de compatibilite pour les inserts manuels;
 - porte les seuils, categories, keywords, cooldown et frequency.
 
 `notifications`
@@ -125,6 +126,14 @@ Pipeline APIs:
 - `POST /api/alerts/retry`
 
 Toutes les routes retournent `NextResponse.json(...)`, y compris en erreur.
+
+`POST /api/alerts/evaluate` retourne un objet stable:
+
+- `status: "success" | "suppressed" | "failed"`;
+- `evaluation` avec les regles evaluees, notifications creees et raisons de skip;
+- `immediate_delivery` avec les livraisons immediates tentees, envoyees, echouees ou supprimees.
+
+La route a un timeout applicatif afin de ne jamais rester bloquee sans reponse.
 
 ## Events
 

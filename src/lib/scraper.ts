@@ -130,7 +130,8 @@ export async function scrapeSource(source: Source): Promise<string> {
 
 export async function scrapeReddit(
   subredditUrl: string,
-  limit = 25
+  limit = 25,
+  windowHours = 48
 ): Promise<RedditPost[]> {
   try {
     // Normalise l'URL et ajoute .json
@@ -148,7 +149,7 @@ export async function scrapeReddit(
 
     const data = await response.json();
     const now = Date.now() / 1000;
-    const oneDayAgo = now - 86400;
+    const windowStart = now - windowHours * 3600;
 
     return data.data.children
       .map(
@@ -170,7 +171,7 @@ export async function scrapeReddit(
           created_utc: child.data.created_utc,
         })
       )
-      .filter((post: RedditPost) => post.created_utc > oneDayAgo);
+      .filter((post: RedditPost) => post.created_utc > windowStart);
   } catch (error) {
     console.error(`[Scraper] scrapeReddit failed for ${subredditUrl}:`, error);
     return [];

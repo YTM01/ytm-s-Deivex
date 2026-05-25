@@ -27,6 +27,11 @@ const socialDiscussionSchema = z.object({
 
 const socialResponseSchema = z.array(socialDiscussionSchema);
 
+function getWindowHours(source: Source): number {
+  const value = (source.scrape_config as { window_hours?: unknown }).window_hours;
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 48;
+}
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -82,6 +87,7 @@ export async function POST(request: Request) {
           sources_scraped: 0,
           sources_attempted: 0,
           sources_successful: 0,
+          sources_with_content: 0,
           sources_empty: 0,
           sources_failed: 0,
           candidates_generated: 0,
@@ -105,24 +111,30 @@ export async function POST(request: Request) {
     // 4. Scrape en parallèle par plateforme
     const scrapedSources: Source[] = [];
     const contentParts: string[] = [];
+    let sourcesSuccessful = 0;
+    let sourcesWithContent = 0;
     let sourcesEmpty = 0;
     let sourcesFailed = 0;
 
     // Reddit — un appel par subreddit
     const redditResults = await Promise.allSettled(
       redditSources.map(async (source) => {
-        const posts = await scrapeReddit(source.url);
+        const posts = await scrapeReddit(source.url, 25, getWindowHours(source));
         return { source, posts };
       })
     );
     for (const result of redditResults) {
-      if (result.status === "fulfilled" && result.value.posts.length > 0) {
-        scrapedSources.push(result.value.source);
-        contentParts.push(
-          `--- Reddit: ${result.value.source.name} ---\n${JSON.stringify(result.value.posts)}`
-        );
-      } else if (result.status === "fulfilled") {
-        sourcesEmpty += 1;
+      if (result.status === "fulfilled") {
+        sourcesSuccessful += 1;
+        if (result.value.posts.length > 0) {
+          sourcesWithContent += 1;
+          scrapedSources.push(result.value.source);
+          contentParts.push(
+            `--- Reddit: ${result.value.source.name} ---\n${JSON.stringify(result.value.posts)}`
+          );
+        } else {
+          sourcesEmpty += 1;
+        }
       } else if (result.status === "rejected") {
         sourcesFailed += 1;
         console.error("[SocialResearcher] Reddit scrape failed:", result.reason);
@@ -133,7 +145,10 @@ export async function POST(request: Request) {
     if (hnSources.length > 0) {
       try {
         const stories = await scrapeHackerNews();
+        sourcesSuccessful += hnSources.length;
         if (stories.length > 0) {
+          sourcesWithContent += 1;
+          sourcesEmpty += Math.max(0, hnSources.length - 1);
           scrapedSources.push(hnSources[0]);
           contentParts.push(
             `--- Hacker News: Top Stories ---\n${JSON.stringify(stories)}`
@@ -155,13 +170,17 @@ export async function POST(request: Request) {
       })
     );
     for (const result of xResults) {
-      if (result.status === "fulfilled" && result.value.tweets.length > 0) {
-        scrapedSources.push(result.value.source);
-        contentParts.push(
-          `--- X/Twitter: ${result.value.source.name} ---\n${JSON.stringify(result.value.tweets)}`
-        );
-      } else if (result.status === "fulfilled") {
-        sourcesEmpty += 1;
+      if (result.status === "fulfilled") {
+        sourcesSuccessful += 1;
+        if (result.value.tweets.length > 0) {
+          sourcesWithContent += 1;
+          scrapedSources.push(result.value.source);
+          contentParts.push(
+            `--- X/Twitter: ${result.value.source.name} ---\n${JSON.stringify(result.value.tweets)}`
+          );
+        } else {
+          sourcesEmpty += 1;
+        }
       } else if (result.status === "rejected") {
         sourcesFailed += 1;
         console.error("[SocialResearcher] X scrape failed:", result.reason);
@@ -175,9 +194,10 @@ export async function POST(request: Request) {
         duration_ms: Date.now() - start,
         result_data: {
           discussions_count: 0,
-          sources_scraped: 0,
+          sources_scraped: sourcesWithContent,
           sources_attempted: typedSources.length,
-          sources_successful: 0,
+          sources_successful: sourcesSuccessful,
+          sources_with_content: sourcesWithContent,
           sources_empty: sourcesEmpty,
           sources_failed: sourcesFailed,
           candidates_generated: 0,
@@ -214,9 +234,10 @@ export async function POST(request: Request) {
       duration_ms: durationMs,
       result_data: {
         discussions_count: discussions.length,
-        sources_scraped: scrapedSources.length,
+        sources_scraped: sourcesWithContent,
         sources_attempted: typedSources.length,
-        sources_successful: scrapedSources.length,
+        sources_successful: sourcesSuccessful,
+        sources_with_content: sourcesWithContent,
         sources_empty: sourcesEmpty,
         sources_failed: sourcesFailed,
         candidates_generated: discussions.length,

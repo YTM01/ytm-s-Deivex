@@ -91,7 +91,7 @@ export async function runPipeline(origin: string): Promise<{
       }),
       callAgent<unknown[]>(origin, "/api/agents/social-researcher", {
         parent_run_id: orchestratorRunId,
-      }),
+      }, 150_000),
     ]);
 
     // Extraire les résultats

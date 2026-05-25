@@ -53,7 +53,15 @@ export async function POST(request: Request) {
       const emptyUpdate: UpdateDto<"agent_runs"> = {
         status: "success",
         duration_ms: Date.now() - start,
-        result_data: { articles_count: 0, sources_scraped: 0 },
+        result_data: {
+          articles_count: 0,
+          sources_scraped: 0,
+          sources_attempted: 0,
+          sources_successful: 0,
+          sources_empty: 0,
+          sources_failed: 0,
+          candidates_generated: 0,
+        },
         completed_at: new Date().toISOString(),
       };
       await supabase.from("agent_runs").update(emptyUpdate).eq("id", runId);
@@ -73,10 +81,15 @@ export async function POST(request: Request) {
 
     // Collecter les résultats et combiner le contenu
     const successfulScrapes: { source: Source; content: string }[] = [];
+    let sourcesEmpty = 0;
+    let sourcesFailed = 0;
     for (const result of scrapeResults) {
       if (result.status === "fulfilled" && result.value.content) {
         successfulScrapes.push(result.value);
+      } else if (result.status === "fulfilled") {
+        sourcesEmpty += 1;
       } else if (result.status === "rejected") {
+        sourcesFailed += 1;
         console.error("[WebResearcher] Scrape failed:", result.reason);
       }
     }
@@ -86,7 +99,15 @@ export async function POST(request: Request) {
       const noScrapesUpdate: UpdateDto<"agent_runs"> = {
         status: "success",
         duration_ms: Date.now() - start,
-        result_data: { articles_count: 0, sources_scraped: 0 },
+        result_data: {
+          articles_count: 0,
+          sources_scraped: 0,
+          sources_attempted: sources.length,
+          sources_successful: 0,
+          sources_empty: sourcesEmpty,
+          sources_failed: sourcesFailed,
+          candidates_generated: 0,
+        },
         completed_at: new Date().toISOString(),
       };
       await supabase.from("agent_runs").update(noScrapesUpdate).eq("id", runId);
@@ -109,7 +130,7 @@ export async function POST(request: Request) {
     const response = await askClaude(
       withDate(WEB_RESEARCH_PROMPT),
       combinedContent,
-      { json: true, maxTokens: 4096 }
+      { json: true, maxTokens: 8192 }
     );
 
     // 5. Parser la réponse JSON
@@ -135,6 +156,11 @@ export async function POST(request: Request) {
       result_data: {
         articles_count: articles.length,
         sources_scraped: successfulScrapes.length,
+        sources_attempted: sources.length,
+        sources_successful: successfulScrapes.length,
+        sources_empty: sourcesEmpty,
+        sources_failed: sourcesFailed,
+        candidates_generated: articles.length,
       },
       completed_at: new Date().toISOString(),
     };

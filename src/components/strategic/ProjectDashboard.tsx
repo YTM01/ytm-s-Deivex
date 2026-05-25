@@ -5,7 +5,6 @@ import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import {
   AGENT_SEQUENCE,
   getAgentConfig,
@@ -14,6 +13,7 @@ import {
 import { MaturityScore } from "./MaturityScore";
 import { AgentCard } from "./AgentCard";
 import { TrendSelector } from "./TrendSelector";
+import { ProjectCollaborationPanel } from "./ProjectCollaborationPanel";
 import type {
   Project,
   ProjectStatus,
@@ -57,7 +57,6 @@ interface ProjectDashboardProps {
 
 export function ProjectDashboard({
   project,
-  conversations,
   deliverables,
   trends,
   usedAgents,
@@ -99,10 +98,13 @@ export function ProjectDashboard({
         </p>
       </div>
 
-      {/* 3. Trend Selector */}
+      {/* 3. Collaboration workspace */}
+      <ProjectCollaborationPanel projectId={project.id} />
+
+      {/* 4. Trend Selector */}
       <TrendSelector trends={trends} onSendToAgent={onSendTrendsToAgent} />
 
-      {/* 4. Agents */}
+      {/* 5. Agents */}
       <div>
         <div className="mb-4 flex items-end justify-between">
           <div>

@@ -39,7 +39,7 @@ export async function POST(request: Request) {
         .eq("status", "new")
         .gte("score_pertinence", 50)
         .order("score_pertinence", { ascending: false })
-        .limit(15);
+        .limit(30);
 
       if (trendsError) {
         throw new Error(`Failed to fetch trends: ${trendsError.message}`);
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     const markdownContent = await askClaude(
       withDate(WRITING_PROMPT),
       JSON.stringify(trends),
-      { maxTokens: 4096 }
+      { maxTokens: 8192 }
     );
 
     const titleMatch = markdownContent.match(/^#\s+(.+)$/m);
@@ -134,6 +134,8 @@ export async function POST(request: Request) {
         email_error: attempt.emailError,
         recipients_count: attempt.recipients.length,
         trends_count: trends.length,
+        trends_input: trends.length,
+        candidates_generated: trends.length,
         markdown_length: markdownContent.length,
         html_length: htmlContent.length,
       },

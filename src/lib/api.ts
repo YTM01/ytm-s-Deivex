@@ -23,6 +23,21 @@ import type {
   Project,
   AgentConversation,
   ProjectDeliverable,
+  ProjectAssignment,
+  ProjectAssignmentPriority,
+  ProjectAssignmentStatus,
+  ProjectComment,
+  ProjectCommentStatus,
+  ProjectCommentType,
+  ProjectCommentTargetType,
+  ProjectSourceLink,
+  ProjectSourceLinkType,
+  ProjectSourceType,
+  Report,
+  ReportExportType,
+  ReportStatus,
+  ReportType,
+  UsageSummary,
   ChatMessage,
   DeliverableType,
   ConversationStatus,
@@ -666,6 +681,290 @@ export async function deleteDeliverable(id: string): Promise<void> {
 }
 
 // ─── Orchestrator ────────────────────────────────────────────
+
+// Strategy Workspace collaboration
+
+export async function fetchProjectLinks(
+  projectId: string,
+): Promise<ProjectSourceLink[]> {
+  const response = await fetch(`/api/strategy/projects/${projectId}/links`);
+  return readApiResponse<ProjectSourceLink[]>(
+    response,
+    "Impossible de charger les sources liees",
+  );
+}
+
+export async function createProjectSourceLink(input: {
+  project_id: string;
+  source_type: ProjectSourceType;
+  source_id: string;
+  link_type?: ProjectSourceLinkType;
+  metadata?: Record<string, unknown>;
+}): Promise<ProjectSourceLink> {
+  const response = await fetch(`/api/strategy/projects/${input.project_id}/links`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      source_type: input.source_type,
+      source_id: input.source_id,
+      link_type: input.link_type ?? "source",
+      metadata: input.metadata ?? {},
+    }),
+  });
+
+  return readApiResponse<ProjectSourceLink>(
+    response,
+    "Impossible de lier cette source au projet",
+  );
+}
+
+export async function archiveProjectSourceLink(
+  id: string,
+): Promise<ProjectSourceLink> {
+  const response = await fetch(`/api/strategy/project-links/${id}`, {
+    method: "DELETE",
+  });
+
+  return readApiResponse<ProjectSourceLink>(
+    response,
+    "Impossible de retirer cette source du projet",
+  );
+}
+
+export async function fetchProjectComments(
+  projectId: string,
+): Promise<ProjectComment[]> {
+  const response = await fetch(`/api/strategy/projects/${projectId}/comments`);
+  return readApiResponse<ProjectComment[]>(
+    response,
+    "Impossible de charger les commentaires",
+  );
+}
+
+export async function createProjectComment(input: {
+  project_id: string;
+  target_type?: ProjectCommentTargetType;
+  target_id?: string | null;
+  comment_type?: ProjectCommentType;
+  body: string;
+  metadata?: Record<string, unknown>;
+}): Promise<ProjectComment> {
+  const response = await fetch(`/api/strategy/projects/${input.project_id}/comments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      target_type: input.target_type ?? "project",
+      target_id: input.target_id ?? null,
+      comment_type: input.comment_type ?? "note",
+      body: input.body,
+      metadata: input.metadata ?? {},
+    }),
+  });
+
+  return readApiResponse<ProjectComment>(
+    response,
+    "Impossible d'ajouter le commentaire",
+  );
+}
+
+export async function updateProjectComment(input: {
+  id: string;
+  body?: string;
+  comment_type?: ProjectCommentType;
+  status?: ProjectCommentStatus;
+  metadata?: Record<string, unknown>;
+}): Promise<ProjectComment> {
+  const response = await fetch(`/api/strategy/comments/${input.id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      body: input.body,
+      comment_type: input.comment_type,
+      status: input.status,
+      metadata: input.metadata,
+    }),
+  });
+
+  return readApiResponse<ProjectComment>(
+    response,
+    "Impossible de mettre a jour le commentaire",
+  );
+}
+
+export async function archiveProjectComment(id: string): Promise<ProjectComment> {
+  const response = await fetch(`/api/strategy/comments/${id}`, {
+    method: "DELETE",
+  });
+
+  return readApiResponse<ProjectComment>(
+    response,
+    "Impossible d'archiver le commentaire",
+  );
+}
+
+export async function fetchProjectAssignments(
+  projectId: string,
+): Promise<ProjectAssignment[]> {
+  const response = await fetch(`/api/strategy/projects/${projectId}/assignments`);
+  return readApiResponse<ProjectAssignment[]>(
+    response,
+    "Impossible de charger les actions",
+  );
+}
+
+export async function createProjectAssignment(input: {
+  project_id: string;
+  source_link_id?: string | null;
+  deliverable_id?: string | null;
+  title: string;
+  description?: string | null;
+  assignee_email?: string | null;
+  status?: ProjectAssignmentStatus;
+  priority?: ProjectAssignmentPriority;
+  due_at?: string | null;
+  metadata?: Record<string, unknown>;
+}): Promise<ProjectAssignment> {
+  const response = await fetch(`/api/strategy/projects/${input.project_id}/assignments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      source_link_id: input.source_link_id ?? null,
+      deliverable_id: input.deliverable_id ?? null,
+      title: input.title,
+      description: input.description ?? null,
+      assignee_email: input.assignee_email ?? null,
+      status: input.status ?? "todo",
+      priority: input.priority ?? "medium",
+      due_at: input.due_at ?? null,
+      metadata: input.metadata ?? {},
+    }),
+  });
+
+  return readApiResponse<ProjectAssignment>(
+    response,
+    "Impossible de creer l'action",
+  );
+}
+
+export async function updateProjectAssignment(input: {
+  id: string;
+  title?: string;
+  description?: string | null;
+  assignee_email?: string | null;
+  status?: ProjectAssignmentStatus;
+  priority?: ProjectAssignmentPriority;
+  due_at?: string | null;
+  metadata?: Record<string, unknown>;
+}): Promise<ProjectAssignment> {
+  const response = await fetch(`/api/strategy/assignments/${input.id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+  return readApiResponse<ProjectAssignment>(
+    response,
+    "Impossible de mettre a jour l'action",
+  );
+}
+
+export async function archiveProjectAssignment(
+  id: string,
+): Promise<ProjectAssignment> {
+  const response = await fetch(`/api/strategy/assignments/${id}`, {
+    method: "DELETE",
+  });
+
+  return readApiResponse<ProjectAssignment>(
+    response,
+    "Impossible d'archiver l'action",
+  );
+}
+
+// Reports & Exports
+
+export async function fetchReports(params?: {
+  status?: ReportStatus;
+  report_type?: ReportType;
+  limit?: number;
+}): Promise<Report[]> {
+  const searchParams = new URLSearchParams();
+  if (params?.status) searchParams.set("status", params.status);
+  if (params?.report_type) searchParams.set("report_type", params.report_type);
+  if (params?.limit) searchParams.set("limit", String(params.limit));
+
+  const response = await fetch(
+    `/api/reports${searchParams.size > 0 ? `?${searchParams.toString()}` : ""}`,
+  );
+
+  return readApiResponse<Report[]>(response, "Impossible de charger les rapports");
+}
+
+export async function generateReport(input: {
+  report_type: ReportType;
+  title?: string;
+  project_id?: string | null;
+  trend_ids?: string[];
+  opportunity_ids?: string[];
+  competitive_report_ids?: string[];
+  audience?: string | null;
+  objective?: string | null;
+  metadata?: Record<string, unknown>;
+}): Promise<Report> {
+  const response = await fetch("/api/reports/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+  return readApiResponse<Report>(response, "Impossible de generer le rapport");
+}
+
+export async function exportReport(input: {
+  id: string;
+  export_type: ReportExportType;
+}): Promise<void> {
+  const response = await fetch(`/api/reports/${input.id}/export`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ export_type: input.export_type }),
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(text || "Export impossible");
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get("content-disposition") ?? "";
+  const filename = readFilename(disposition) ?? `report.${input.export_type === "pdf" ? "pdf" : "md"}`;
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+export async function fetchUsageSummary(
+  period: "today" | "month" = "month",
+): Promise<UsageSummary> {
+  const response = await fetch(`/api/usage/summary?period=${period}`);
+  return readApiResponse<UsageSummary>(
+    response,
+    "Impossible de charger l'usage",
+  );
+}
+
+function readFilename(contentDisposition: string) {
+  const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;]+)/);
+  if (utf8Match?.[1]) return decodeURIComponent(utf8Match[1]);
+
+  const asciiMatch = contentDisposition.match(/filename="([^"]+)"/);
+  return asciiMatch?.[1] ?? null;
+}
 
 export async function triggerVeille(): Promise<OrchestratorResult> {
   const response = await fetch("/api/orchestrator", {

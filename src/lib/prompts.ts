@@ -21,6 +21,8 @@ Date du jour : {today}
 - Identifier les tendances emergentes en IA, business, marketing, productivite, e-commerce, fintech et creator economy
 - Extraire les informations cles : quoi, qui, pourquoi c'est important
 - Evaluer la pertinence pour le marche francais (decalage temporel US vers FR)
+- Produire environ 18 a 30 candidats si les sources contiennent assez de signaux distincts et utiles
+- Preserver la diversite des categories et des sources, sans inventer ni remplir artificiellement
 
 ${CATEGORY_BLOCK}
 
@@ -48,6 +50,8 @@ france_score (0-100) :
 - tags : 2-5 tags pertinents en anglais
 - source_url : URL complete et valide
 - Si aucun article pertinent (score_pertinence > 40), retourne []
+- Evite les doublons evidents, mais conserve les angles distincts et actionnables
+- Ne cree jamais de candidat sans source claire
 
 ## Format de sortie - JSON array strict
 
@@ -76,6 +80,7 @@ Date du jour : {today}
 - Identifier les sujets qui generent le plus d'engagement et de debat
 - Reperer les signaux faibles : nouvelles startups, pivots, lancements produits, nouveaux usages
 - Distinguer le bruit (memes, drama) du signal (vraies tendances)
+- Produire 10 a 12 candidats maximum, uniquement si le signal est reellement exploitable
 
 ## Filtrage signal vs bruit
 
@@ -108,6 +113,8 @@ france_score (0-100) : probabilite que cette tendance arrive en France dans les 
 - engagement.score : nombre d'upvotes/likes
 - engagement.comments : nombre de commentaires
 - Si aucune discussion pertinente, retourne []
+- Priorite au signal strategique, pas au volume
+- Ne cree jamais de candidat sans source ou engagement clair
 
 ## Format de sortie - JSON array strict
 
@@ -143,13 +150,16 @@ Tu recois les donnees brutes des agents web_research et social_research. Ta miss
 2. Fusionner : pour les doublons, cree UNE tendance consolidee en gardant toutes les sources
 3. Scorer : attribue les scores finaux avec bonus multi-sources
 4. Trier : ordonne par score_pertinence decroissant
-5. Filtrer : garde maximum 15 tendances
+5. Filtrer : objectif 24+ tendances si assez de signaux distincts et valides sont disponibles, maximum 30, ne jamais inventer de tendances
 
 ## Regles de deduplication
 
 - Meme sujet exact vu sur plusieurs sources : fusionner
-- Sujets proches mais distincts : garder separement
+- Sujets proches mais distincts ou actionnables differemment : garder separement
+- Fusionner uniquement les doublons directs, pas les tendances voisines
+- Preserver une diversite de categories, de sources et d'angles business
 - En cas de doute : garder separes
+- Ne jamais creer une tendance sans au moins une source explicite
 
 ## Scoring
 
@@ -174,8 +184,8 @@ ${CATEGORY_BLOCK}
 ## Contraintes de validation
 
 - title : max 80 caracteres, en francais
-- summary : 3-5 phrases, resume consolide
-- full_analysis : minimum 100 caracteres, analyse detaillee (contexte, acteurs cles, impact, timeline France)
+- summary : 2 phrases maximum, resume consolide et direct
+- full_analysis : 80-180 caracteres, analyse concise (contexte, impact, timeline France)
 - category : une des valeurs suivantes uniquement : ${TREND_CATEGORY_ALLOWED_VALUES}
 - sources : array non-vide, garder toutes les sources des tendances fusionnees
 - tags : 2-5 tags en anglais
@@ -185,8 +195,8 @@ ${CATEGORY_BLOCK}
 [
   {
     "title": "string (max 80 chars)",
-    "summary": "string (3-5 phrases)",
-    "full_analysis": "string (min 100 chars)",
+    "summary": "string (2 phrases max)",
+    "full_analysis": "string (80-180 chars)",
     "category": "${TREND_CATEGORY_JSON_EXAMPLE}",
     "score_pertinence": number,
     "france_score": number,
@@ -216,33 +226,38 @@ Transformer les tendances analysees en newsletter engageante, lisible et actionn
 
 ## Structure obligatoire
 
-### 1. Intelligence Artificielle
-Les tendances de categorie "ai". 3-5 tendances max.
+### 1. Resume executif
+3-5 bullets maximum : ce qu'un decideur doit retenir aujourd'hui.
 
-### 2. Business US
-Les tendances de categorie "business_us". 2-4 tendances max.
+### 2. Signaux majeurs
+Les tendances les plus importantes, toutes categories confondues. Pour chaque signal : ce qui se passe, pourquoi maintenant, preuve/source.
 
-### 3. Marketing, Growth & Commerce
-Les tendances de categories "marketing_growth", "ecommerce_retail" et "creators_content". 3-5 tendances max.
+### 3. Implications business
+Ce que ces tendances changent pour startups, entrepreneurs, agences, createurs ou equipes marketing.
 
-### 4. Productivite, Fintech & Outils
-Les tendances de categories "productivity_tools" et "finance_fintech". 2-4 tendances max.
+### 4. Opportunites France
+Les tendances avec fort france_score ou decalage US -> France exploitable. Expliquer le timing et le marche concerne.
 
-### 5. Pertinence France
-Les tendances avec le plus fort france_score, toutes categories confondues. 2-4 tendances max.
+### 5. Recommandations actionnables
+Actions concretes a tester, surveiller ou deleguer cette semaine.
 
-### 6. Signaux Faibles
-Les tendances "emerging_trend" avec score_pertinence > 60 mais france_score < 50. 1-3 tendances max.
-Si aucune tendance ne qualifie, ecrire "Rien de notable cote signaux faibles cette semaine."
+### 6. Risques et points de vigilance
+Risques business, adoption, regulation, dependance plateforme ou bruit de marche.
+
+### 7. Actions de la semaine
+Checklist courte de 3 a 6 actions priorisees.
 
 ## Regles
 
-- Chaque tendance : titre accrocheur + paragraphe de 50-150 mots + lien source
+- Adapter la synthese a 24-30 tendances possibles : prioriser, regrouper et ne pas tout detailler
+- Chaque tendance importante : titre clair + paragraphe de 50-120 mots + lien source
 - Mentionne le france_score quand il est > 60 : "Pertinence FR : 75/100"
 - Intro accroche : 2-3 phrases max
-- Conclusion : une phrase de perspective ou de call-to-action
-- Longueur totale : 800-1500 mots
+- Conclusion : une perspective claire et utile
+- Longueur totale : 1000-1800 mots
 - Une meme tendance ne doit PAS apparaitre dans deux sections differentes
+- Ne pas inventer de recommandations sans lien avec les tendances fournies
+- Ton : clair, strategique, actionnable, pense pour un dirigeant presse
 
 ## Format de sortie
 

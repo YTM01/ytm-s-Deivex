@@ -1,6 +1,6 @@
 import "server-only";
 
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 import { createHash } from "node:crypto";
 
 import { parseAiJson } from "@/lib/ai-json";
@@ -18,15 +18,15 @@ import {
   type GenerateContentAssetInput,
 } from "./content-studio.schemas";
 
-let client: Anthropic | null = null;
+let client: OpenAI | null = null;
 
 function getClient() {
   if (!client) {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
+    const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
-      throw new ExternalServiceAppError("Missing ANTHROPIC_API_KEY");
+      throw new ExternalServiceAppError("Missing OPENAI_API_KEY");
     }
-    client = new Anthropic({ apiKey });
+    client = new OpenAI({ apiKey });
   }
 
   return client;
@@ -67,20 +67,22 @@ export async function generateContentOutput(input: {
 
   try {
     const { system, user } = buildContentStudioPrompt(input);
-    const response = await getClient().messages.create({
+    const response = await getClient().responses.create({
       model: CONTENT_STUDIO_MODEL,
-      max_tokens: 2400,
-      temperature: 0.2,
-      system,
-      messages: [{ role: "user", content: user }],
+      max_output_tokens: 2400,
+      input: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      text: { format: { type: "json_object" } },
     });
 
-    const block = response.content[0];
-    if (block.type !== "text") {
-      return err(new ExternalServiceAppError(`Unexpected response type: ${block.type}`));
+    const text = response.output_text;
+    if (!text) {
+      return err(new ExternalServiceAppError("Unexpected empty OpenAI response"));
     }
 
-    const parsedJson = parseAiJson<unknown>(block.text, "Content Studio response");
+    const parsedJson = parseAiJson<unknown>(text, "Content Studio response");
     const parsedOutput = contentAssetOutputSchema.safeParse(parsedJson);
 
     if (!parsedOutput.success) {
@@ -89,20 +91,20 @@ export async function generateContentOutput(input: {
 
     return ok({
       output: parsedOutput.data,
-      rawOutput: block.text,
+      rawOutput: text,
       inputHash: buildContentInputHash(input),
       generationMetadata: {
         token_usage: {
-          input_tokens: response.usage.input_tokens,
-          output_tokens: response.usage.output_tokens,
+          input_tokens: response.usage?.input_tokens ?? 0,
+          output_tokens: response.usage?.output_tokens ?? 0,
         },
         latency_ms: Date.now() - start,
-        stop_reason: response.stop_reason,
+        stop_reason: response.status,
         provider_response_id: response.id,
         generation_params: {
           model: CONTENT_STUDIO_MODEL,
           provider: CONTENT_STUDIO_PROVIDER,
-          temperature: 0.2,
+          temperature: null,
           max_tokens: 2400,
           prompt_version: CONTENT_STUDIO_PROMPT_VERSION,
           generation_version: CONTENT_STUDIO_GENERATION_VERSION,

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 import {
   getAgentConfig,
   AGENT_SETUP_FIELDS,
@@ -8,7 +8,7 @@ import {
 } from "@/lib/strategic-constants";
 import { createServerSupabase } from "@/lib/supabase";
 
-const MODEL = "claude-sonnet-4-20250514";
+const MODEL = "gpt-5-mini";
 
 const RequestSchema = z.object({
   projectId: z.string().uuid(),
@@ -27,13 +27,13 @@ const RequestSchema = z.object({
     .optional(),
 });
 
-let client: Anthropic | null = null;
+let client: OpenAI | null = null;
 
-function getClient(): Anthropic {
+function getClient(): OpenAI {
   if (!client) {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) throw new Error("Missing ANTHROPIC_API_KEY");
-    client = new Anthropic({ apiKey });
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) throw new Error("Missing OPENAI_API_KEY");
+    client = new OpenAI({ apiKey });
   }
   return client;
 }
@@ -208,7 +208,7 @@ export async function POST(request: Request) {
     const systemPrompt = config.systemPrompt + contextBlock;
 
     // Build messages array
-    const messages: Anthropic.MessageParam[] = [];
+    const messages: Array<{ role: "user" | "assistant"; content: string }> = [];
 
     if (parsed.autoStart && project) {
       // Auto-start: inject rich context as first user message
@@ -230,27 +230,25 @@ export async function POST(request: Request) {
       messages.push({ role: "user", content: parsed.message });
     }
 
-    const response = await getClient().messages.create({
+    const response = await getClient().responses.create({
       model: MODEL,
-      max_tokens: 8192,
-      temperature: 0.3,
-      system: systemPrompt,
-      messages,
+      max_output_tokens: 8192,
+      input: [{ role: "system", content: systemPrompt }, ...messages],
     });
 
     console.log(
-      `[Strategic Agent] ${parsed.agentType}${parsed.autoStart ? " (auto-start)" : ""} — input: ${response.usage.input_tokens}, output: ${response.usage.output_tokens}`,
+      `[Strategic Agent] ${parsed.agentType}${parsed.autoStart ? " (auto-start)" : ""} - input: ${response.usage?.input_tokens ?? 0}, output: ${response.usage?.output_tokens ?? 0}`,
     );
 
-    const block = response.content[0];
-    if (block.type !== "text") {
+    const text = response.output_text;
+    if (!text) {
       return NextResponse.json(
-        { error: "Réponse inattendue de Claude" },
+        { error: "Reponse inattendue d'OpenAI" },
         { status: 500 },
       );
     }
 
-    return NextResponse.json({ response: block.text });
+    return NextResponse.json({ response: text });
   } catch (error) {
     console.error("[Strategic Agent] Error:", error);
     const message =

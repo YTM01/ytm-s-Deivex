@@ -16,6 +16,8 @@ import {
   Sunrise,
   FileText,
   Radar,
+  FileOutput,
+  BarChart3,
 } from "lucide-react";
 import {
   Sidebar,
@@ -41,6 +43,8 @@ const navItems = [
   { label: "Today Brief", href: "/dashboard/today", icon: Sunrise, badge: null },
   { label: "Opportunities", href: "/dashboard/opportunities", icon: Radar, badge: null },
   { label: "Content Studio", href: "/dashboard/content-studio", icon: FileText, badge: null },
+  { label: "Reports", href: "/dashboard/reports", icon: FileOutput, badge: null },
+  { label: "Usage", href: "/dashboard/usage", icon: BarChart3, badge: null },
   { label: "Newsletters", href: "/dashboard/newsletters", icon: Mail, badge: null },
   { label: "Agents", href: "/dashboard/agents", icon: Bot, badge: null },
   { label: "Sources", href: "/dashboard/sources", icon: Globe, badge: null },
@@ -86,7 +90,8 @@ export function AppSidebar({ isAdmin = false }: { isAdmin?: boolean }) {
           </div>
           <div className="flex flex-col group-data-[collapsible=icon]:hidden">
             <span className="font-heading text-lg font-bold tracking-tight text-glow-sm">
-              Veille IA
+              <span className="text-white">Deive</span>
+              <span className="text-[#09BBD3]">X</span>
             </span>
             <span className="text-[10px] text-muted-foreground">
               YTM Tech Watch

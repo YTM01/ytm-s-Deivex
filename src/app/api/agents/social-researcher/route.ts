@@ -77,7 +77,15 @@ export async function POST(request: Request) {
       const emptyUpdate: UpdateDto<"agent_runs"> = {
         status: "success",
         duration_ms: Date.now() - start,
-        result_data: { discussions_count: 0, sources_scraped: 0 },
+        result_data: {
+          discussions_count: 0,
+          sources_scraped: 0,
+          sources_attempted: 0,
+          sources_successful: 0,
+          sources_empty: 0,
+          sources_failed: 0,
+          candidates_generated: 0,
+        },
         completed_at: new Date().toISOString(),
       };
       await supabase.from("agent_runs").update(emptyUpdate).eq("id", runId);
@@ -97,6 +105,8 @@ export async function POST(request: Request) {
     // 4. Scrape en parallèle par plateforme
     const scrapedSources: Source[] = [];
     const contentParts: string[] = [];
+    let sourcesEmpty = 0;
+    let sourcesFailed = 0;
 
     // Reddit — un appel par subreddit
     const redditResults = await Promise.allSettled(
@@ -111,7 +121,10 @@ export async function POST(request: Request) {
         contentParts.push(
           `--- Reddit: ${result.value.source.name} ---\n${JSON.stringify(result.value.posts)}`
         );
+      } else if (result.status === "fulfilled") {
+        sourcesEmpty += 1;
       } else if (result.status === "rejected") {
+        sourcesFailed += 1;
         console.error("[SocialResearcher] Reddit scrape failed:", result.reason);
       }
     }
@@ -125,8 +138,11 @@ export async function POST(request: Request) {
           contentParts.push(
             `--- Hacker News: Top Stories ---\n${JSON.stringify(stories)}`
           );
+        } else {
+          sourcesEmpty += hnSources.length;
         }
       } catch (error) {
+        sourcesFailed += hnSources.length;
         console.error("[SocialResearcher] HN scrape failed:", error);
       }
     }
@@ -144,7 +160,10 @@ export async function POST(request: Request) {
         contentParts.push(
           `--- X/Twitter: ${result.value.source.name} ---\n${JSON.stringify(result.value.tweets)}`
         );
+      } else if (result.status === "fulfilled") {
+        sourcesEmpty += 1;
       } else if (result.status === "rejected") {
+        sourcesFailed += 1;
         console.error("[SocialResearcher] X scrape failed:", result.reason);
       }
     }
@@ -154,7 +173,15 @@ export async function POST(request: Request) {
       const noDataUpdate: UpdateDto<"agent_runs"> = {
         status: "success",
         duration_ms: Date.now() - start,
-        result_data: { discussions_count: 0, sources_scraped: 0 },
+        result_data: {
+          discussions_count: 0,
+          sources_scraped: 0,
+          sources_attempted: typedSources.length,
+          sources_successful: 0,
+          sources_empty: sourcesEmpty,
+          sources_failed: sourcesFailed,
+          candidates_generated: 0,
+        },
         completed_at: new Date().toISOString(),
       };
       await supabase.from("agent_runs").update(noDataUpdate).eq("id", runId);
@@ -171,7 +198,7 @@ export async function POST(request: Request) {
     const response = await askClaude(
       withDate(SOCIAL_RESEARCH_PROMPT),
       combinedContent,
-      { json: true, maxTokens: 4096 }
+      { json: true, maxTokens: 8192 }
     );
 
     // 6. Parser la réponse JSON
@@ -188,6 +215,11 @@ export async function POST(request: Request) {
       result_data: {
         discussions_count: discussions.length,
         sources_scraped: scrapedSources.length,
+        sources_attempted: typedSources.length,
+        sources_successful: scrapedSources.length,
+        sources_empty: sourcesEmpty,
+        sources_failed: sourcesFailed,
+        candidates_generated: discussions.length,
         platforms: {
           reddit: redditResults.filter((r) => r.status === "fulfilled").length,
           hackernews: hnSources.length > 0 ? 1 : 0,

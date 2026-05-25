@@ -43,6 +43,23 @@ import type {
   CompetitiveResearchScope,
   CompetitiveResearchReportStatus,
   CompetitiveResearchVersionStatus,
+  ProjectSourceType,
+  ProjectSourceLinkType,
+  ProjectSourceLinkStatus,
+  ProjectCommentTargetType,
+  ProjectCommentType,
+  ProjectCommentStatus,
+  ProjectAssignmentStatus,
+  ProjectAssignmentPriority,
+  ReportType,
+  ReportStatus,
+  ReportVersionStatus,
+  ReportExportType,
+  ReportExportStatus,
+  UsageQuotaPeriod,
+  UsageQuotaStatus,
+  BillingLedgerType,
+  BillingLedgerStatus,
   ProjectStatus,
   ConversationStatus,
   DeliverableType,
@@ -103,6 +120,360 @@ export type Database = {
           source?: string;
           payload?: Record<string, unknown>;
           metadata?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      usage_metering_events: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string | null;
+          feature_key: string;
+          meter_key: string;
+          quantity: number;
+          unit: string;
+          event_origin: string;
+          event_name: string | null;
+          event_id: string | null;
+          metering_version: string;
+          quota_policy_version: string | null;
+          idempotency_key: string;
+          correlation_id: string;
+          causation_id: string | null;
+          source: string;
+          occurred_at: string;
+          metadata: Record<string, unknown>;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          feature_key: string;
+          meter_key: string;
+          quantity: number;
+          unit: string;
+          event_origin: string;
+          event_name?: string | null;
+          event_id?: string | null;
+          metering_version?: string;
+          quota_policy_version?: string | null;
+          idempotency_key: string;
+          correlation_id: string;
+          causation_id?: string | null;
+          source: string;
+          occurred_at?: string;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          feature_key?: string;
+          meter_key?: string;
+          quantity?: number;
+          unit?: string;
+          event_origin?: string;
+          event_name?: string | null;
+          event_id?: string | null;
+          metering_version?: string;
+          quota_policy_version?: string | null;
+          idempotency_key?: string;
+          correlation_id?: string;
+          causation_id?: string | null;
+          source?: string;
+          occurred_at?: string;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      usage_quota_policies: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          plan_key: string;
+          feature_key: string;
+          meter_key: string;
+          quota_period: UsageQuotaPeriod;
+          limit_quantity: number;
+          unit: string;
+          version: string;
+          status: UsageQuotaStatus;
+          effective_from: string;
+          effective_until: string | null;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          plan_key?: string;
+          feature_key: string;
+          meter_key: string;
+          quota_period: UsageQuotaPeriod;
+          limit_quantity: number;
+          unit: string;
+          version?: string;
+          status?: UsageQuotaStatus;
+          effective_from?: string;
+          effective_until?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          plan_key?: string;
+          feature_key?: string;
+          meter_key?: string;
+          quota_period?: UsageQuotaPeriod;
+          limit_quantity?: number;
+          unit?: string;
+          version?: string;
+          status?: UsageQuotaStatus;
+          effective_from?: string;
+          effective_until?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      usage_quota_overrides: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string | null;
+          policy_id: string | null;
+          feature_key: string;
+          meter_key: string;
+          quota_period: UsageQuotaPeriod;
+          limit_quantity: number;
+          unit: string;
+          version: string;
+          status: UsageQuotaStatus;
+          reason: string | null;
+          effective_from: string;
+          effective_until: string | null;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          policy_id?: string | null;
+          feature_key: string;
+          meter_key: string;
+          quota_period: UsageQuotaPeriod;
+          limit_quantity: number;
+          unit: string;
+          version?: string;
+          status?: UsageQuotaStatus;
+          reason?: string | null;
+          effective_from?: string;
+          effective_until?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          policy_id?: string | null;
+          feature_key?: string;
+          meter_key?: string;
+          quota_period?: UsageQuotaPeriod;
+          limit_quantity?: number;
+          unit?: string;
+          version?: string;
+          status?: UsageQuotaStatus;
+          reason?: string | null;
+          effective_from?: string;
+          effective_until?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      usage_rollups_daily: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string | null;
+          usage_date: string;
+          feature_key: string;
+          meter_key: string;
+          event_origin: string;
+          quantity: number;
+          unit: string;
+          metering_version: string;
+          source: string;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          usage_date: string;
+          feature_key: string;
+          meter_key: string;
+          event_origin: string;
+          quantity?: number;
+          unit: string;
+          metering_version?: string;
+          source?: string;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          usage_date?: string;
+          feature_key?: string;
+          meter_key?: string;
+          event_origin?: string;
+          quantity?: number;
+          unit?: string;
+          metering_version?: string;
+          source?: string;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      billing_ledger_entries: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string | null;
+          ledger_type: BillingLedgerType;
+          status: BillingLedgerStatus;
+          feature_key: string | null;
+          meter_key: string | null;
+          quantity: number | null;
+          unit: string | null;
+          amount_cents: number | null;
+          currency: string;
+          source_usage_event_id: string | null;
+          idempotency_key: string;
+          correlation_id: string;
+          source: string;
+          metadata: Record<string, unknown>;
+          occurred_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          ledger_type: BillingLedgerType;
+          status?: BillingLedgerStatus;
+          feature_key?: string | null;
+          meter_key?: string | null;
+          quantity?: number | null;
+          unit?: string | null;
+          amount_cents?: number | null;
+          currency?: string;
+          source_usage_event_id?: string | null;
+          idempotency_key: string;
+          correlation_id: string;
+          source: string;
+          metadata?: Record<string, unknown>;
+          occurred_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          ledger_type?: BillingLedgerType;
+          status?: BillingLedgerStatus;
+          feature_key?: string | null;
+          meter_key?: string | null;
+          quantity?: number | null;
+          unit?: string | null;
+          amount_cents?: number | null;
+          currency?: string;
+          source_usage_event_id?: string | null;
+          idempotency_key?: string;
+          correlation_id?: string;
+          source?: string;
+          metadata?: Record<string, unknown>;
+          occurred_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      analytics_events: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string | null;
+          name: string;
+          version: number;
+          event_origin: string;
+          actor_type: string;
+          actor_id: string | null;
+          session_id: string | null;
+          correlation_id: string;
+          causation_id: string | null;
+          source: string;
+          properties: Record<string, unknown>;
+          metadata: Record<string, unknown>;
+          occurred_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          name: string;
+          version?: number;
+          event_origin: string;
+          actor_type: string;
+          actor_id?: string | null;
+          session_id?: string | null;
+          correlation_id: string;
+          causation_id?: string | null;
+          source: string;
+          properties?: Record<string, unknown>;
+          metadata?: Record<string, unknown>;
+          occurred_at?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
+          name?: string;
+          version?: number;
+          event_origin?: string;
+          actor_type?: string;
+          actor_id?: string | null;
+          session_id?: string | null;
+          correlation_id?: string;
+          causation_id?: string | null;
+          source?: string;
+          properties?: Record<string, unknown>;
+          metadata?: Record<string, unknown>;
+          occurred_at?: string;
           created_at?: string;
         };
         Relationships: [];
@@ -2204,6 +2575,7 @@ export type Database = {
       projects: {
         Row: {
           id: string;
+          workspace_id: string | null;
           user_id: string;
           name: string;
           description: string | null;
@@ -2211,11 +2583,14 @@ export type Database = {
           target_audience: string | null;
           status: ProjectStatus;
           maturity_score: number;
+          metadata: Record<string, unknown>;
           created_at: string;
           updated_at: string;
+          deleted_at: string | null;
         };
         Insert: {
           id?: string;
+          workspace_id?: string | null;
           user_id: string;
           name: string;
           description?: string | null;
@@ -2223,11 +2598,14 @@ export type Database = {
           target_audience?: string | null;
           status?: ProjectStatus;
           maturity_score?: number;
+          metadata?: Record<string, unknown>;
           created_at?: string;
           updated_at?: string;
+          deleted_at?: string | null;
         };
         Update: {
           id?: string;
+          workspace_id?: string | null;
           user_id?: string;
           name?: string;
           description?: string | null;
@@ -2235,14 +2613,18 @@ export type Database = {
           target_audience?: string | null;
           status?: ProjectStatus;
           maturity_score?: number;
+          metadata?: Record<string, unknown>;
           created_at?: string;
           updated_at?: string;
+          deleted_at?: string | null;
         };
         Relationships: [];
       };
       agent_conversations: {
         Row: {
           id: string;
+          workspace_id: string | null;
+          user_id: string | null;
           project_id: string;
           agent_type: string;
           messages: ChatMessage[];
@@ -2250,11 +2632,15 @@ export type Database = {
           setup_data: Record<string, unknown>;
           selected_trends: string[];
           status: ConversationStatus;
+          metadata: Record<string, unknown>;
           created_at: string;
           updated_at: string;
+          deleted_at: string | null;
         };
         Insert: {
           id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
           project_id: string;
           agent_type: string;
           messages?: ChatMessage[];
@@ -2262,11 +2648,15 @@ export type Database = {
           setup_data?: Record<string, unknown>;
           selected_trends?: string[];
           status?: ConversationStatus;
+          metadata?: Record<string, unknown>;
           created_at?: string;
           updated_at?: string;
+          deleted_at?: string | null;
         };
         Update: {
           id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
           project_id?: string;
           agent_type?: string;
           messages?: ChatMessage[];
@@ -2274,38 +2664,385 @@ export type Database = {
           setup_data?: Record<string, unknown>;
           selected_trends?: string[];
           status?: ConversationStatus;
+          metadata?: Record<string, unknown>;
           created_at?: string;
           updated_at?: string;
+          deleted_at?: string | null;
         };
         Relationships: [];
       };
       project_deliverables: {
         Row: {
           id: string;
+          workspace_id: string | null;
+          user_id: string | null;
           project_id: string;
           agent_type: string;
           title: string;
           content: string;
           type: DeliverableType;
+          status: ProjectSourceLinkStatus;
+          metadata: Record<string, unknown>;
           created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
         };
         Insert: {
           id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
           project_id: string;
           agent_type: string;
           title: string;
           content: string;
           type?: DeliverableType;
+          status?: ProjectSourceLinkStatus;
+          metadata?: Record<string, unknown>;
           created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
         };
         Update: {
           id?: string;
+          workspace_id?: string | null;
+          user_id?: string | null;
           project_id?: string;
           agent_type?: string;
           title?: string;
           content?: string;
           type?: DeliverableType;
+          status?: ProjectSourceLinkStatus;
+          metadata?: Record<string, unknown>;
           created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      project_source_links: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          project_id: string;
+          source_type: ProjectSourceType;
+          source_id: string;
+          link_type: ProjectSourceLinkType;
+          source_snapshot: Record<string, unknown>;
+          status: ProjectSourceLinkStatus;
+          linked_by: string;
+          linked_at: string;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          project_id: string;
+          source_type: ProjectSourceType;
+          source_id: string;
+          link_type?: ProjectSourceLinkType;
+          source_snapshot?: Record<string, unknown>;
+          status?: ProjectSourceLinkStatus;
+          linked_by: string;
+          linked_at?: string;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          project_id?: string;
+          source_type?: ProjectSourceType;
+          source_id?: string;
+          link_type?: ProjectSourceLinkType;
+          source_snapshot?: Record<string, unknown>;
+          status?: ProjectSourceLinkStatus;
+          linked_by?: string;
+          linked_at?: string;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      project_comments: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          project_id: string;
+          target_type: ProjectCommentTargetType;
+          target_id: string | null;
+          parent_comment_id: string | null;
+          comment_type: ProjectCommentType;
+          body: string;
+          status: ProjectCommentStatus;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          project_id: string;
+          target_type?: ProjectCommentTargetType;
+          target_id?: string | null;
+          parent_comment_id?: string | null;
+          comment_type?: ProjectCommentType;
+          body: string;
+          status?: ProjectCommentStatus;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          project_id?: string;
+          target_type?: ProjectCommentTargetType;
+          target_id?: string | null;
+          parent_comment_id?: string | null;
+          comment_type?: ProjectCommentType;
+          body?: string;
+          status?: ProjectCommentStatus;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      project_assignments: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          project_id: string;
+          source_link_id: string | null;
+          deliverable_id: string | null;
+          title: string;
+          description: string | null;
+          assignee_id: string | null;
+          assignee_email: string | null;
+          status: ProjectAssignmentStatus;
+          priority: ProjectAssignmentPriority;
+          due_at: string | null;
+          completed_at: string | null;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          project_id: string;
+          source_link_id?: string | null;
+          deliverable_id?: string | null;
+          title: string;
+          description?: string | null;
+          assignee_id?: string | null;
+          assignee_email?: string | null;
+          status?: ProjectAssignmentStatus;
+          priority?: ProjectAssignmentPriority;
+          due_at?: string | null;
+          completed_at?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          project_id?: string;
+          source_link_id?: string | null;
+          deliverable_id?: string | null;
+          title?: string;
+          description?: string | null;
+          assignee_id?: string | null;
+          assignee_email?: string | null;
+          status?: ProjectAssignmentStatus;
+          priority?: ProjectAssignmentPriority;
+          due_at?: string | null;
+          completed_at?: string | null;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      reports: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          title: string;
+          report_type: ReportType;
+          status: ReportStatus;
+          latest_version_id: string | null;
+          source_snapshot: Record<string, unknown>;
+          sections_metadata: Record<string, unknown>;
+          metadata: Record<string, unknown>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          title: string;
+          report_type: ReportType;
+          status?: ReportStatus;
+          latest_version_id?: string | null;
+          source_snapshot?: Record<string, unknown>;
+          sections_metadata?: Record<string, unknown>;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          title?: string;
+          report_type?: ReportType;
+          status?: ReportStatus;
+          latest_version_id?: string | null;
+          source_snapshot?: Record<string, unknown>;
+          sections_metadata?: Record<string, unknown>;
+          metadata?: Record<string, unknown>;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
+      report_versions: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          report_id: string;
+          version_number: number;
+          status: ReportVersionStatus;
+          generation_version: string;
+          prompt_version: string;
+          input_hash: string;
+          rendered_markdown: string;
+          rendered_html: string | null;
+          report_snapshot: Record<string, unknown>;
+          generation_metadata: Record<string, unknown>;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          report_id: string;
+          version_number: number;
+          status?: ReportVersionStatus;
+          generation_version: string;
+          prompt_version: string;
+          input_hash: string;
+          rendered_markdown: string;
+          rendered_html?: string | null;
+          report_snapshot?: Record<string, unknown>;
+          generation_metadata?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          report_id?: string;
+          version_number?: number;
+          status?: ReportVersionStatus;
+          generation_version?: string;
+          prompt_version?: string;
+          input_hash?: string;
+          rendered_markdown?: string;
+          rendered_html?: string | null;
+          report_snapshot?: Record<string, unknown>;
+          generation_metadata?: Record<string, unknown>;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      report_exports: {
+        Row: {
+          id: string;
+          workspace_id: string | null;
+          user_id: string;
+          report_id: string;
+          report_version_id: string | null;
+          export_type: ReportExportType;
+          status: ReportExportStatus;
+          filename: string;
+          content_type: string;
+          byte_size: number | null;
+          provider: string;
+          provider_response: Record<string, unknown>;
+          error_message: string | null;
+          metadata: Record<string, unknown>;
+          exported_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id: string;
+          report_id: string;
+          report_version_id?: string | null;
+          export_type: ReportExportType;
+          status?: ReportExportStatus;
+          filename: string;
+          content_type: string;
+          byte_size?: number | null;
+          provider?: string;
+          provider_response?: Record<string, unknown>;
+          error_message?: string | null;
+          metadata?: Record<string, unknown>;
+          exported_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string | null;
+          user_id?: string;
+          report_id?: string;
+          report_version_id?: string | null;
+          export_type?: ReportExportType;
+          status?: ReportExportStatus;
+          filename?: string;
+          content_type?: string;
+          byte_size?: number | null;
+          provider?: string;
+          provider_response?: Record<string, unknown>;
+          error_message?: string | null;
+          metadata?: Record<string, unknown>;
+          exported_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [];
       };

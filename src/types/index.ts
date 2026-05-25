@@ -167,6 +167,64 @@ export type CompetitiveResearchReportStatus =
 
 export type CompetitiveResearchVersionStatus = "pending" | "generated" | "failed";
 
+export type ProjectSourceType = "trend" | "opportunity";
+
+export type ProjectSourceLinkType = "source" | "inspiration" | "evidence" | "action";
+
+export type ProjectSourceLinkStatus = "active" | "archived";
+
+export type ProjectCommentTargetType =
+  | "project"
+  | "source_link"
+  | "assignment"
+  | "deliverable";
+
+export type ProjectCommentType =
+  | "note"
+  | "decision"
+  | "risk"
+  | "next_step"
+  | "feedback";
+
+export type ProjectCommentStatus = "active" | "resolved" | "archived";
+
+export type ProjectAssignmentStatus =
+  | "todo"
+  | "in_progress"
+  | "done"
+  | "blocked"
+  | "archived";
+
+export type ProjectAssignmentPriority = "low" | "medium" | "high";
+
+export type ReportType =
+  | "executive"
+  | "investor"
+  | "client"
+  | "market"
+  | "project"
+  | "competitive";
+
+export type ReportStatus = "draft" | "generated" | "failed" | "archived";
+
+export type ReportVersionStatus = "pending" | "generated" | "failed";
+
+export type ReportExportType = "pdf" | "markdown" | "notion";
+
+export type ReportExportStatus = "pending" | "exported" | "failed";
+
+export type UsageQuotaPeriod =
+  | "rolling_10m"
+  | "daily"
+  | "monthly"
+  | "lifetime";
+
+export type UsageQuotaStatus = "active" | "archived";
+
+export type BillingLedgerType = "usage" | "credit" | "adjustment" | "charge";
+
+export type BillingLedgerStatus = "pending" | "posted" | "void";
+
 // ─── Tendances ───────────────────────────────────────────────
 
 export type TrendSource = {
@@ -641,6 +699,7 @@ export type DeliverableType =
 
 export interface Project {
   id: string;
+  workspace_id: string | null;
   user_id: string;
   name: string;
   description: string | null;
@@ -648,8 +707,10 @@ export interface Project {
   target_audience: string | null;
   status: ProjectStatus;
   maturity_score: number;
+  metadata: Record<string, unknown>;
   created_at: string;
   updated_at: string;
+  deleted_at: string | null;
 }
 
 // ─── Chat Messages ──────────────────────────────────────────
@@ -680,15 +741,279 @@ export interface AgentConversation {
 
 export interface ProjectDeliverable {
   id: string;
+  workspace_id: string | null;
+  user_id: string | null;
   project_id: string;
   agent_type: string;
   title: string;
   content: string;
   type: DeliverableType;
+  status: ProjectSourceLinkStatus;
+  metadata: Record<string, unknown>;
   created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
 }
 
+export type ProjectSourceLink = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string;
+  project_id: string;
+  source_type: ProjectSourceType;
+  source_id: string;
+  link_type: ProjectSourceLinkType;
+  source_snapshot: Record<string, unknown>;
+  status: ProjectSourceLinkStatus;
+  linked_by: string;
+  linked_at: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+export type ProjectComment = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string;
+  project_id: string;
+  target_type: ProjectCommentTargetType;
+  target_id: string | null;
+  parent_comment_id: string | null;
+  comment_type: ProjectCommentType;
+  body: string;
+  status: ProjectCommentStatus;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+export type ProjectAssignment = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string;
+  project_id: string;
+  source_link_id: string | null;
+  deliverable_id: string | null;
+  title: string;
+  description: string | null;
+  assignee_id: string | null;
+  assignee_email: string | null;
+  status: ProjectAssignmentStatus;
+  priority: ProjectAssignmentPriority;
+  due_at: string | null;
+  completed_at: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+export type ReportVersion = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string;
+  report_id: string;
+  version_number: number;
+  status: ReportVersionStatus;
+  generation_version: string;
+  prompt_version: string;
+  input_hash: string;
+  rendered_markdown: string;
+  rendered_html: string | null;
+  report_snapshot: Record<string, unknown>;
+  generation_metadata: Record<string, unknown>;
+  created_at: string;
+};
+
+export type Report = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string;
+  title: string;
+  report_type: ReportType;
+  status: ReportStatus;
+  latest_version_id: string | null;
+  source_snapshot: Record<string, unknown>;
+  sections_metadata: Record<string, unknown>;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  latest_version?: ReportVersion | null;
+};
+
+export type ReportExport = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string;
+  report_id: string;
+  report_version_id: string | null;
+  export_type: ReportExportType;
+  status: ReportExportStatus;
+  filename: string;
+  content_type: string;
+  byte_size: number | null;
+  provider: string;
+  provider_response: Record<string, unknown>;
+  error_message: string | null;
+  metadata: Record<string, unknown>;
+  exported_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 // ─── API Responses ───────────────────────────────────────────
+
+export type UsageMeteringEvent = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string | null;
+  feature_key: string;
+  meter_key: string;
+  quantity: number;
+  unit: string;
+  event_origin: string;
+  event_name: string | null;
+  event_id: string | null;
+  metering_version: string;
+  quota_policy_version: string | null;
+  idempotency_key: string;
+  correlation_id: string;
+  causation_id: string | null;
+  source: string;
+  occurred_at: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+};
+
+export type UsageQuotaPolicy = {
+  id: string;
+  workspace_id: string | null;
+  plan_key: string;
+  feature_key: string;
+  meter_key: string;
+  quota_period: UsageQuotaPeriod;
+  limit_quantity: number;
+  unit: string;
+  version: string;
+  status: UsageQuotaStatus;
+  effective_from: string;
+  effective_until: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+};
+
+export type UsageQuotaOverride = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string | null;
+  policy_id: string | null;
+  feature_key: string;
+  meter_key: string;
+  quota_period: UsageQuotaPeriod;
+  limit_quantity: number;
+  unit: string;
+  version: string;
+  status: UsageQuotaStatus;
+  reason: string | null;
+  effective_from: string;
+  effective_until: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+};
+
+export type UsageRollupDaily = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string | null;
+  usage_date: string;
+  feature_key: string;
+  meter_key: string;
+  event_origin: string;
+  quantity: number;
+  unit: string;
+  metering_version: string;
+  source: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+};
+
+export type BillingLedgerEntry = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string | null;
+  ledger_type: BillingLedgerType;
+  status: BillingLedgerStatus;
+  feature_key: string | null;
+  meter_key: string | null;
+  quantity: number | null;
+  unit: string | null;
+  amount_cents: number | null;
+  currency: string;
+  source_usage_event_id: string | null;
+  idempotency_key: string;
+  correlation_id: string;
+  source: string;
+  metadata: Record<string, unknown>;
+  occurred_at: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AnalyticsEvent = {
+  id: string;
+  workspace_id: string | null;
+  user_id: string | null;
+  name: string;
+  version: number;
+  event_origin: string;
+  actor_type: string;
+  actor_id: string | null;
+  session_id: string | null;
+  correlation_id: string;
+  causation_id: string | null;
+  source: string;
+  properties: Record<string, unknown>;
+  metadata: Record<string, unknown>;
+  occurred_at: string;
+  created_at: string;
+};
+
+export type UsageSummaryItem = {
+  feature_key: string;
+  meter_key: string;
+  event_origin: string;
+  quantity: number;
+  unit: string;
+};
+
+export type UsageQuotaCheck = {
+  allowed: boolean;
+  feature_key: string;
+  meter_key: string;
+  quota_period: UsageQuotaPeriod;
+  limit_quantity: number;
+  used_quantity: number;
+  remaining_quantity: number;
+  unit: string;
+  reset_at: string | null;
+  policy_version: string | null;
+  reason: string | null;
+};
+
+export type UsageSummary = {
+  period: "today" | "month";
+  totals: UsageSummaryItem[];
+  quotas: UsageQuotaCheck[];
+  recent_events: UsageMeteringEvent[];
+  generated_at: string;
+};
 
 export type ApiResponse<T> =
   | { data: T; error: null }

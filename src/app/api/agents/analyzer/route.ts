@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerSupabase, type InsertDto, type UpdateDto } from "@/lib/supabase";
-import { askClaude } from "@/lib/claude";
-import { parseAiJson } from "@/lib/ai-json";
-import { ANALYSIS_PROMPT, withDate } from "@/lib/prompts";
 import { TREND_CATEGORY_VALUES } from "@/lib/trend-categories";
 
 // ─── Zod schema pour valider la réponse Claude ──────────────
@@ -26,6 +23,115 @@ const trendSchema = z.object({
 });
 
 const analysisResponseSchema = z.array(trendSchema);
+
+const candidateSchema = z.object({
+  title: z.string().min(1),
+  summary: z.string().min(1),
+  category: z.enum(TREND_CATEGORY_VALUES),
+  score_pertinence: z.coerce.number().min(0).max(100),
+  france_score: z.coerce.number().min(0).max(100),
+  tags: z.array(z.string()).optional().default([]),
+  source_url: z.string().min(1),
+  source_title: z.string().optional(),
+  source_name: z.string().optional(),
+});
+
+type ResearchCandidate = z.infer<typeof candidateSchema>;
+
+function normalizeText(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function truncate(value: string, maxLength: number): string {
+  if (value.length <= maxLength) return value;
+  return `${value.slice(0, maxLength - 3).trim()}...`;
+}
+
+function parseCandidates(input: unknown[]): ResearchCandidate[] {
+  return input.flatMap((item) => {
+    const result = candidateSchema.safeParse(item);
+    return result.success ? [result.data] : [];
+  });
+}
+
+function buildDeterministicTrends(
+  webResults: unknown[],
+  socialResults: unknown[]
+): z.infer<typeof trendSchema>[] {
+  const candidates = [...parseCandidates(webResults), ...parseCandidates(socialResults)]
+    .filter((candidate) => candidate.score_pertinence >= 30)
+    .filter((candidate) => candidate.source_url.trim().length > 0);
+
+  const deduped = new Map<string, ResearchCandidate>();
+  for (const candidate of candidates) {
+    const directKey = `${normalizeText(candidate.title)}|${candidate.source_url.trim().toLowerCase()}`;
+    const current = deduped.get(directKey);
+    if (!current || candidate.score_pertinence > current.score_pertinence) {
+      deduped.set(directKey, candidate);
+    }
+  }
+
+  const ranked = Array.from(deduped.values()).sort((a, b) => {
+    const scoreDelta = b.score_pertinence - a.score_pertinence;
+    if (scoreDelta !== 0) return scoreDelta;
+    return b.france_score - a.france_score;
+  });
+
+  const selected: ResearchCandidate[] = [];
+  const categoryCounts = new Map<string, number>();
+  const softCategoryCap = 8;
+
+  for (const candidate of ranked) {
+    const count = categoryCounts.get(candidate.category) ?? 0;
+    if (count >= softCategoryCap && selected.length < 24) continue;
+    selected.push(candidate);
+    categoryCounts.set(candidate.category, count + 1);
+    if (selected.length >= 30) break;
+  }
+
+  if (selected.length < Math.min(24, ranked.length)) {
+    for (const candidate of ranked) {
+      if (selected.includes(candidate)) continue;
+      selected.push(candidate);
+      if (selected.length >= Math.min(30, ranked.length)) break;
+    }
+  }
+
+  return selected.slice(0, 30).map((candidate) => {
+    const summary = truncate(candidate.summary.trim(), 500);
+    const sourceName = candidate.source_name?.trim() || "Source";
+    const sourceTitle = candidate.source_title?.trim() || candidate.title;
+    const tags = candidate.tags
+      .map((tag) => normalizeText(tag).replace(/\s+/g, "-"))
+      .filter(Boolean)
+      .slice(0, 10);
+
+    return {
+      title: truncate(candidate.title.trim(), 120),
+      summary,
+      full_analysis: truncate(
+        `${summary} Signal identifie via ${sourceName}. Pertinence France estimee a ${candidate.france_score}/100.`,
+        260
+      ),
+      category: candidate.category,
+      score_pertinence: candidate.score_pertinence,
+      france_score: candidate.france_score,
+      tags: tags.length > 0 ? tags : ["trend"],
+      sources: [
+        {
+          url: candidate.source_url,
+          title: sourceTitle,
+          source_name: sourceName,
+        },
+      ],
+    };
+  });
+}
 
 // ─── Route POST ─────────────────────────────────────────────
 
@@ -65,36 +171,27 @@ export async function POST(request: Request) {
       const emptyUpdate: UpdateDto<"agent_runs"> = {
         status: "success",
         duration_ms: Date.now() - start,
-        result_data: { trends_count: 0 },
+        result_data: {
+          web_input: webResults.length,
+          social_input: socialResults.length,
+          input_total: webResults.length + socialResults.length,
+          candidates_generated: 0,
+          trends_count: 0,
+        },
         completed_at: new Date().toISOString(),
       };
       await supabase.from("agent_runs").update(emptyUpdate).eq("id", runId);
       return NextResponse.json({ data: [], error: null });
     }
 
-    // 4. Combiner les résultats web + social
-    const combinedContent = [
-      `--- WEB RESEARCH RESULTS (${webResults.length} articles) ---`,
-      JSON.stringify(webResults),
-      "",
-      `--- SOCIAL RESEARCH RESULTS (${socialResults.length} discussions) ---`,
-      JSON.stringify(socialResults),
-    ].join("\n");
-
     console.log(
       `[Analyzer] Analyzing ${webResults.length} web + ${socialResults.length} social results...`
     );
 
-    // 5. Envoyer à Claude avec ANALYSIS_PROMPT
-    const response = await askClaude(
-      withDate(ANALYSIS_PROMPT),
-      combinedContent,
-      { json: true, maxTokens: 8192 }
+    // 4. Consolidation deterministe : doublons directs uniquement, sans inventer.
+    const validated = analysisResponseSchema.parse(
+      buildDeterministicTrends(webResults, socialResults)
     );
-
-    // 6. Parser et valider avec Zod
-    const parsed = parseAiJson<unknown>(response, "Analyzer response");
-    const validated = analysisResponseSchema.parse(parsed);
 
     console.log(`[Analyzer] ${validated.length} trends validated by Zod`);
 
@@ -132,6 +229,8 @@ export async function POST(request: Request) {
         trends_count: savedTrends?.length ?? 0,
         web_input: webResults.length,
         social_input: socialResults.length,
+        input_total: webResults.length + socialResults.length,
+        candidates_generated: validated.length,
       },
       completed_at: new Date().toISOString(),
     };

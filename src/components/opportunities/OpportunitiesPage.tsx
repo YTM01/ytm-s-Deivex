@@ -16,6 +16,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AddToProjectButton } from "@/components/strategic/AddToProjectButton";
 import {
   useGenerateOpportunity,
   useOpportunities,
@@ -380,10 +381,15 @@ function OpportunityCard({
           {isRefreshing ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (
-            <RefreshCcw className="size-4" />
+          <RefreshCcw className="size-4" />
           )}
           Rescore
         </Button>
+        <AddToProjectButton
+          sourceType="opportunity"
+          sourceId={opportunity.id}
+          sourceTitle={opportunity.title}
+        />
         <Button
           type="button"
           variant="outline"

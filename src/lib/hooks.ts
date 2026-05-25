@@ -34,6 +34,21 @@ import {
   deleteProject,
   fetchConversations,
   fetchDeliverables,
+  archiveProjectAssignment,
+  archiveProjectComment,
+  archiveProjectSourceLink,
+  createProjectAssignment,
+  createProjectComment,
+  createProjectSourceLink,
+  fetchProjectAssignments,
+  fetchProjectComments,
+  fetchProjectLinks,
+  updateProjectAssignment,
+  updateProjectComment,
+  exportReport,
+  fetchUsageSummary,
+  fetchReports,
+  generateReport,
 } from "./api";
 import type {
   DailyBrief,
@@ -46,6 +61,21 @@ import type {
   Source,
   SourceType,
   NewsletterRecipient,
+  ProjectAssignment,
+  ProjectAssignmentPriority,
+  ProjectAssignmentStatus,
+  ProjectComment,
+  ProjectCommentStatus,
+  ProjectCommentTargetType,
+  ProjectCommentType,
+  ProjectSourceLink,
+  ProjectSourceLinkType,
+  ProjectSourceType,
+  Report,
+  ReportExportType,
+  ReportStatus,
+  ReportType,
+  UsageSummary,
 } from "@/types";
 
 // ─── Trends ──────────────────────────────────────────────────
@@ -234,6 +264,15 @@ export function useDailyBriefAction() {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["daily-brief"] });
     },
+  });
+}
+
+// Usage & Billing Foundation
+
+export function useUsageSummary(period: "today" | "month" = "month") {
+  return useQuery<UsageSummary, Error>({
+    queryKey: ["usage-summary", period],
+    queryFn: () => fetchUsageSummary(period),
   });
 }
 
@@ -474,6 +513,272 @@ export function useDeliverables(projectId: string) {
 }
 
 // ─── Orchestrator ────────────────────────────────────────────
+
+// Strategy Workspace collaboration
+
+export function useProjectLinks(projectId: string) {
+  return useQuery({
+    queryKey: ["project-links", projectId],
+    queryFn: () => fetchProjectLinks(projectId),
+    enabled: !!projectId,
+  });
+}
+
+export function useCreateProjectSourceLink() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: {
+      project_id: string;
+      source_type: ProjectSourceType;
+      source_id: string;
+      link_type?: ProjectSourceLinkType;
+      metadata?: Record<string, unknown>;
+    }) => createProjectSourceLink(input),
+    onSuccess: (link) => {
+      queryClient.invalidateQueries({
+        queryKey: ["project-links", link.project_id],
+      });
+    },
+  });
+}
+
+export function useArchiveProjectSourceLink(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => archiveProjectSourceLink(id),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["project-links", projectId] });
+      const previous =
+        queryClient.getQueryData<ProjectSourceLink[]>(["project-links", projectId]);
+
+      queryClient.setQueryData<ProjectSourceLink[]>(
+        ["project-links", projectId],
+        (current) => current?.filter((item) => item.id !== id) ?? [],
+      );
+
+      return { previous };
+    },
+    onError: (_error, _id, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(["project-links", projectId], context.previous);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["project-links", projectId] });
+    },
+  });
+}
+
+export function useProjectComments(projectId: string) {
+  return useQuery({
+    queryKey: ["project-comments", projectId],
+    queryFn: () => fetchProjectComments(projectId),
+    enabled: !!projectId,
+  });
+}
+
+export function useCreateProjectComment() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: {
+      project_id: string;
+      target_type?: ProjectCommentTargetType;
+      target_id?: string | null;
+      comment_type?: ProjectCommentType;
+      body: string;
+      metadata?: Record<string, unknown>;
+    }) => createProjectComment(input),
+    onSuccess: (comment) => {
+      queryClient.invalidateQueries({
+        queryKey: ["project-comments", comment.project_id],
+      });
+    },
+  });
+}
+
+export function useUpdateProjectComment(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: {
+      id: string;
+      body?: string;
+      comment_type?: ProjectCommentType;
+      status?: ProjectCommentStatus;
+      metadata?: Record<string, unknown>;
+    }) => updateProjectComment(input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["project-comments", projectId] });
+    },
+  });
+}
+
+export function useArchiveProjectComment(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => archiveProjectComment(id),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["project-comments", projectId] });
+      const previous =
+        queryClient.getQueryData<ProjectComment[]>(["project-comments", projectId]);
+
+      queryClient.setQueryData<ProjectComment[]>(
+        ["project-comments", projectId],
+        (current) => current?.filter((item) => item.id !== id) ?? [],
+      );
+
+      return { previous };
+    },
+    onError: (_error, _id, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(["project-comments", projectId], context.previous);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["project-comments", projectId] });
+    },
+  });
+}
+
+export function useProjectAssignments(projectId: string) {
+  return useQuery({
+    queryKey: ["project-assignments", projectId],
+    queryFn: () => fetchProjectAssignments(projectId),
+    enabled: !!projectId,
+  });
+}
+
+export function useCreateProjectAssignment() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: {
+      project_id: string;
+      source_link_id?: string | null;
+      deliverable_id?: string | null;
+      title: string;
+      description?: string | null;
+      assignee_email?: string | null;
+      status?: ProjectAssignmentStatus;
+      priority?: ProjectAssignmentPriority;
+      due_at?: string | null;
+      metadata?: Record<string, unknown>;
+    }) => createProjectAssignment(input),
+    onSuccess: (assignment) => {
+      queryClient.invalidateQueries({
+        queryKey: ["project-assignments", assignment.project_id],
+      });
+    },
+  });
+}
+
+export function useUpdateProjectAssignment(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: {
+      id: string;
+      title?: string;
+      description?: string | null;
+      assignee_email?: string | null;
+      status?: ProjectAssignmentStatus;
+      priority?: ProjectAssignmentPriority;
+      due_at?: string | null;
+      metadata?: Record<string, unknown>;
+    }) => updateProjectAssignment(input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["project-assignments", projectId],
+      });
+    },
+  });
+}
+
+export function useArchiveProjectAssignment(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => archiveProjectAssignment(id),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({
+        queryKey: ["project-assignments", projectId],
+      });
+      const previous = queryClient.getQueryData<ProjectAssignment[]>([
+        "project-assignments",
+        projectId,
+      ]);
+
+      queryClient.setQueryData<ProjectAssignment[]>(
+        ["project-assignments", projectId],
+        (current) => current?.filter((item) => item.id !== id) ?? [],
+      );
+
+      return { previous };
+    },
+    onError: (_error, _id, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(
+          ["project-assignments", projectId],
+          context.previous,
+        );
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["project-assignments", projectId],
+      });
+    },
+  });
+}
+
+// Reports & Exports
+
+export function useReports(params?: {
+  status?: ReportStatus;
+  report_type?: ReportType;
+  limit?: number;
+}) {
+  return useQuery({
+    queryKey: ["reports", params],
+    queryFn: () => fetchReports(params),
+  });
+}
+
+export function useGenerateReport() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: {
+      report_type: ReportType;
+      title?: string;
+      project_id?: string | null;
+      trend_ids?: string[];
+      opportunity_ids?: string[];
+      competitive_report_ids?: string[];
+      audience?: string | null;
+      objective?: string | null;
+      metadata?: Record<string, unknown>;
+    }) => generateReport(input),
+    onSuccess: (report) => {
+      queryClient.setQueryData<Report[]>(["reports", undefined], (current) => [
+        report,
+        ...(current ?? []).filter((item) => item.id !== report.id),
+      ]);
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
+    },
+  });
+}
+
+export function useExportReport() {
+  return useMutation({
+    mutationFn: (input: { id: string; export_type: ReportExportType }) =>
+      exportReport(input),
+  });
+}
 
 export function useTriggerVeille() {
   const queryClient = useQueryClient();

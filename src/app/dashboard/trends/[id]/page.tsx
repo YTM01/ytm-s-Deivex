@@ -18,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { categoryConfig, CircularGauge } from "@/components/trend-utils";
+import { AddToProjectButton } from "@/components/strategic/AddToProjectButton";
 import { useTrend } from "@/lib/hooks";
 
 export default function TrendDetailPage({
@@ -27,11 +28,12 @@ export default function TrendDetailPage({
 }) {
   const { id } = use(params);
   const { data: trend, isLoading, error } = useTrend(id);
+  const fullAnalysis = trend?.full_analysis;
 
   const analysisHtml = useMemo(() => {
-    if (!trend?.full_analysis) return null;
-    return marked.parse(trend.full_analysis) as string;
-  }, [trend?.full_analysis]);
+    if (!fullAnalysis) return null;
+    return marked.parse(fullAnalysis) as string;
+  }, [fullAnalysis]);
 
   // ─── Loading ───
   if (isLoading) {
@@ -107,9 +109,17 @@ export default function TrendDetailPage({
           </span>
         </div>
 
-        <h1 className="font-heading text-2xl font-bold leading-tight tracking-tight">
-          {trend.title}
-        </h1>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <h1 className="font-heading text-2xl font-bold leading-tight tracking-tight">
+            {trend.title}
+          </h1>
+          <AddToProjectButton
+            sourceType="trend"
+            sourceId={trend.id}
+            sourceTitle={trend.title}
+            className="sm:shrink-0"
+          />
+        </div>
 
         <p className="text-sm leading-relaxed text-muted-foreground">
           {trend.summary}

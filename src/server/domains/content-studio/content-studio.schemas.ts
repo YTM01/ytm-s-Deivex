@@ -4,8 +4,8 @@ import { z } from "zod";
 
 export const CONTENT_STUDIO_PROMPT_VERSION = "content-studio-prompt:v1";
 export const CONTENT_STUDIO_GENERATION_VERSION = "content-studio-generation:v1";
-export const CONTENT_STUDIO_PROVIDER = "anthropic";
-export const CONTENT_STUDIO_MODEL = "claude-sonnet-4-20250514";
+export const CONTENT_STUDIO_PROVIDER = "openai";
+export const CONTENT_STUDIO_MODEL = "gpt-5-mini";
 
 export const contentAssetSourceTypeSchema = z.enum(["trend", "opportunity"]);
 

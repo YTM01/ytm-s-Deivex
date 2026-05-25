@@ -1,34 +1,70 @@
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
+
 import { parseAiJson } from "@/lib/ai-json";
 
-const MODEL = "claude-sonnet-4-20250514";
+const MODEL = "gpt-5-mini";
 const MAX_RETRIES = 1;
 
-let client: Anthropic | null = null;
+let client: OpenAI | null = null;
 
-function getClient(): Anthropic {
+function getClient(): OpenAI {
   if (!client) {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) throw new Error("Missing ANTHROPIC_API_KEY");
-    client = new Anthropic({ apiKey });
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) throw new Error("Missing OPENAI_API_KEY");
+    client = new OpenAI({ apiKey });
   }
+
   return client;
+}
+
+function normalizeJsonText(text: string): string {
+  let normalized = "";
+  let inString = false;
+  let escaped = false;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+
+    if (inString) {
+      normalized += char;
+      if (escaped) {
+        escaped = false;
+      } else if (char === "\\") {
+        escaped = true;
+      } else if (char === "\"") {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (char === "\"") {
+      inString = true;
+      normalized += char;
+      continue;
+    }
+
+    if (char === ",") {
+      const nextNonWhitespace = text.slice(index + 1).match(/\S/);
+      if (nextNonWhitespace?.[0] === "}" || nextNonWhitespace?.[0] === "]") {
+        continue;
+      }
+    }
+
+    normalized += char;
+  }
+
+  return normalized;
 }
 
 export async function askClaude(
   systemPrompt: string,
   userMessage: string,
-  options?: { maxTokens?: number; temperature?: number; json?: boolean }
+  options?: { maxTokens?: number; temperature?: number; json?: boolean },
 ): Promise<string> {
   const wantJson = options?.json === true;
-
-  // Forcer la réponse JSON en ajoutant une instruction au system prompt
   const finalSystemPrompt = wantJson
-    ? `${systemPrompt}\n\nIMPORTANT: Tu DOIS répondre UNIQUEMENT avec du JSON valide. Pas de texte avant ou après le JSON.`
+    ? `${systemPrompt}\n\nIMPORTANT: Tu DOIS repondre UNIQUEMENT avec du JSON valide qui respecte exactement la forme demandee, y compris si la racine est un tableau. Pas de texte avant ou apres le JSON.`
     : systemPrompt;
-
-  // Température plus basse pour le JSON (déterministe)
-  const temperature = options?.temperature ?? (wantJson ? 0 : 0.3);
 
   let lastError: Error | null = null;
 
@@ -36,48 +72,53 @@ export async function askClaude(
     try {
       if (attempt > 0) {
         const delay = Math.pow(2, attempt) * 1000;
-        console.log(`[Claude] Retry ${attempt}/${MAX_RETRIES} after ${delay}ms...`);
+        console.log(`[OpenAI] Retry ${attempt}/${MAX_RETRIES} after ${delay}ms...`);
         await new Promise((resolve) => setTimeout(resolve, delay));
       }
 
-      const response = await getClient().messages.create({
+      const response = await getClient().responses.create({
         model: MODEL,
-        max_tokens: options?.maxTokens ?? 4096,
-        temperature,
-        system: finalSystemPrompt,
-        messages: [{ role: "user", content: userMessage }],
+        max_output_tokens: options?.maxTokens ?? 4096,
+        input: [
+          { role: "system", content: finalSystemPrompt },
+          { role: "user", content: userMessage },
+        ],
       });
 
-      // Log token usage
       console.log(
-        `[Claude] Tokens — input: ${response.usage.input_tokens}, output: ${response.usage.output_tokens}, total: ${response.usage.input_tokens + response.usage.output_tokens}`
+        `[OpenAI] Tokens - input: ${response.usage?.input_tokens ?? 0}, output: ${response.usage?.output_tokens ?? 0}, total: ${response.usage?.total_tokens ?? 0}`,
       );
 
-      const block = response.content[0];
-      if (block.type !== "text") {
-        throw new Error(`Unexpected response type: ${block.type}`);
+      const text = response.output_text;
+      if (!text) {
+        throw new Error("Unexpected empty OpenAI response");
       }
 
-      // Valider le JSON si demandé — sinon retry
       if (wantJson) {
-        parseAiJson<unknown>(block.text, "Claude response");
+        try {
+          parseAiJson<unknown>(text, "OpenAI response");
+        } catch {
+          const normalized = normalizeJsonText(text);
+          parseAiJson<unknown>(normalized, "OpenAI response");
+          return normalized;
+        }
       }
 
-      return block.text;
+      return text;
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
-      console.error(`[Claude] Attempt ${attempt + 1} failed:`, lastError.message);
+      console.error(`[OpenAI] Attempt ${attempt + 1} failed:`, lastError.message);
 
-      // Ne pas retry sur les erreurs d'authentification ou de validation
       if (
         lastError.message.includes("401") ||
         lastError.message.includes("403") ||
-        lastError.message.includes("invalid_api_key")
+        lastError.message.includes("invalid_api_key") ||
+        lastError.message.includes("Missing OPENAI_API_KEY")
       ) {
         throw lastError;
       }
     }
   }
 
-  throw lastError ?? new Error("askClaude failed after retries");
+  throw lastError ?? new Error("askClaude failed after OpenAI retries");
 }
